@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tama Study Club</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffc2d1">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tama Study">
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<meta name="claude:search" content="個人學習 App：今日任務打卡、期末考倒數、行事曆月曆週檢視與時間軸、科目學習檔案與待辦、像素寵物陪伴、星星商店、立體等角像素房間佈置與好友拜訪、每日學習紀錄。復古日系網頁遊戲風格，奶油白方格背景、馬卡龍色卡片與像素數字。類似電子寵物養成結合讀書計畫表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Huninn&family=Silkscreen&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ea;--grid:#f4e7cf;--card:#fffdf7;--ink:#5a3d2b;--sub:#9a7b62;--line:#e2c7a8;--sh:#ecd6b8;--pink:#ffc2d1;--pink2:#ff8fab;--green:#d4f0b4;--green2:#8fd16a;--yel:#ffe596;--yel2:#f5c443;--blue:#cdeafc;--blue2:#7cc4ef;--lav:#e6dafc;--lav2:#b79cf0;--coral:#ff9e94}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Huninn,"Noto Sans TC",system-ui,sans-serif;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;overflow-x:clip;padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.px{font-family:Silkscreen,monospace;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1160px;margin:0 auto;padding:18px 16px 8px;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:32px}
+header h1{font:700 clamp(24px,4vw,34px)/1.05 Fredoka,sans-serif;margin:0;flex:1;letter-spacing:.01em}
+.starpill{display:flex;align-items:center;gap:6px;background:var(--yel);border:2px solid var(--yel2);border-radius:999px;padding:4px 14px 4px 6px;box-shadow:0 3px 0 #e8b931;font-weight:700}
+.starpill svg{width:26px;height:26px}
+.round{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--sh);display:grid;place-items:center}
+.round svg{width:22px;height:22px}
+.sample{max-width:1160px;margin:0 auto;padding:0 16px;font-size:13px;color:var(--sub)}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#ff8fab" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/><path fill="#fff" d="M1 1h1v1H1z"/></svg>
+  <h1>Tama Study Club</h1>
+  <div class="starpill" title="星星（可在商店使用）"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#f5c443"/><path fill="#fff6c9" d="M12 5l2 4.6 5 .4-3.8 3.3 1.2 4.9L12 15.6 7.6 18.2l1.2-4.9L5 10l5-.4z"/></svg><span class="px" id="starN">0</span></div>
+  <button class="round" data-act="settings" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3d2b" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+</header>
+<p class="sample" id="syncLine">資料存在這台裝置。</p>
+
+<style>
+main{max-width:1160px;margin:0 auto;padding:8px 16px 24px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--sh);padding:18px 20px;position:relative}
+.card h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-size:14px;font-weight:400}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;min-height:44px;box-shadow:0 3px 0 var(--sh);font-weight:700;font-size:15px;transition:transform .05s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sh)}
+.btn.pk{background:var(--pink);border-color:var(--pink2);box-shadow:0 3px 0 #e9708f}
+.btn.gn{background:var(--green);border-color:var(--green2);box-shadow:0 3px 0 #6fb24c}
+.btn.yl{background:var(--yel);border-color:var(--yel2);box-shadow:0 3px 0 #d9a92a}
+.btn.bl{background:var(--blue);border-color:var(--blue2);box-shadow:0 3px 0 #59a9d9}
+.btn.big{width:100%;font-size:18px;min-height:54px}
+.btn.dash{border-style:dashed;box-shadow:none;width:100%;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--c,var(--yel));border:1.5px solid rgba(90,61,43,.18);white-space:nowrap}
+.chip.ty{--c:var(--blue)}.chip.opt{--c:var(--lav)}
+.muted{color:var(--sub);font-size:14px}
+.bar{height:16px;border-radius:999px;background:#fff;border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pink2) 0 10px,#ffa9c0 10px 20px);border-radius:999px;transition:width .4s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:6px 14px;min-height:40px;font-weight:700;box-shadow:0 2px 0 var(--sh)}
+.tab.on{background:var(--pink);border-color:var(--pink2)}
+.view{display:none}.view.on{display:block}
+</style>
+<main>
+
+<!-- 今日 -->
+<style>
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:20px;gap:12px 16px;align-items:stretch;padding-top:6px}
+@media(min-width:900px){.home{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.slot{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;container-type:inline-size}
+.slot.fix>.card{display:flex;flex-direction:column}
+@container (max-width:300px){.modes{flex-wrap:wrap}.modes button{flex:1 1 40%}.task{grid-template-columns:28px minmax(0,1fr)}.task .tm{display:none}.ctl{grid-column:2/-1;justify-content:flex-start}.minipet{flex-direction:column;align-items:flex-start}.leis p{margin-right:0!important}.leis .pet{display:none}.cd .n{font-size:40px}.card h2{flex-wrap:wrap}}
+.cups{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}.cups svg{width:42px;height:56px}
+.wcard{background:#eaf6fe;border-color:var(--blue2);box-shadow:0 5px 0 #a9d5ef}
+.wdone{margin:0;font-weight:700;color:#3b86b8}
+.slot.fix>.card{height:calc(100% - 5px);overflow:auto}
+.edit .slot{touch-action:none;animation:wig .25s steps(2) infinite alternate;cursor:grab}
+@keyframes wig{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.edit .slot>.card *{pointer-events:none}
+.slot.drag{opacity:.6;animation:none;z-index:5}
+.slot.drag>.card{outline:3px solid var(--pink2)!important}
+.rh{display:none;position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--pink2);z-index:4;touch-action:none}
+.edit .rh{display:block}
+.rh.ktl{left:-9px;top:-9px;cursor:nwse-resize}.rh.ktr{right:-9px;top:-9px;cursor:nesw-resize}.rh.kbl{left:-9px;bottom:-4px;cursor:nesw-resize}.rh.kbr{right:-9px;bottom:-4px;cursor:nwse-resize}
+
+.hello{background:var(--blue);border-color:var(--blue2);box-shadow:0 5px 0 #8fc8e8}
+.hello .d{font:700 clamp(26px,3.2vw,38px)/1.1 Fredoka,Huninn,sans-serif}
+.modes{display:flex;gap:6px;margin-top:12px}
+.modes button{flex:1;border:2px solid var(--blue2);background:#fff;border-radius:12px;min-height:40px;font-weight:700}
+.modes button.on{background:var(--yel);border-color:var(--yel2)}
+.cd{background:var(--yel);border-color:var(--yel2);box-shadow:0 5px 0 #e7bb4a}
+.cd .n{font-family:Silkscreen,monospace;font-size:52px;line-height:1}
+.cd ul{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.cd li{display:flex;justify-content:space-between;border-top:1.5px dashed #e6bf55;padding:4px 0}
+.prog{background:var(--lav);border-color:var(--lav2);box-shadow:0 5px 0 #c3aceb}
+.prog .big{font-family:Silkscreen,monospace;font-size:26px;margin-left:auto}
+.prog .meta{display:flex;justify-content:space-between;font-size:14px;margin:8px 0}
+.prog .now{border-top:2px dashed var(--lav2);padding-top:10px;margin:10px 0 12px;font-size:14px}
+.prog .clk{font-family:Silkscreen,monospace;font-size:34px;text-align:center;letter-spacing:.06em}
+.leis{background:var(--green);border-color:var(--green2);box-shadow:0 5px 0 #9fd27a;min-height:120px}
+.leis .pet{position:absolute;right:14px;bottom:10px;width:78px}
+.minipet{display:flex;gap:14px;align-items:center}
+.minipet .pw{width:90px;flex:none}
+.bub{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-size:14px;position:relative}
+.bub::before{content:"";position:absolute;left:-9px;top:16px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
+.edit .card{outline:3px dashed var(--pink2);outline-offset:3px}
+.cardtools{display:none;position:absolute;top:-15px;left:50%;transform:translateX(-50%);gap:4px;z-index:4}
+.edit .cardtools{display:flex}
+.cardtools button{border:2px solid var(--pink2);background:#fff;border-radius:10px;min-width:36px;height:32px;font-size:13px;font-weight:700}
+.hiddenbar{display:none;margin:14px 0 0;gap:8px;flex-wrap:wrap}
+.edit .hiddenbar{display:flex}
+.hometop{display:flex;justify-content:flex-end;margin-bottom:14px;gap:8px}
+/* task list */
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:34px 56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:2px dashed #f0dfc8}
+.task:last-child{border-bottom:0}
+.chk{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:#fff;padding:0;display:grid;place-items:center}
+.task.done .chk{background:var(--green);border-color:var(--green2)}
+.chk svg{width:18px}
+.tm b{font-family:Silkscreen,monospace;font-size:15px;display:block;line-height:1.1}
+.tm small{font-family:Silkscreen,monospace;font-size:11px;color:var(--sub)}
+.ttl{font-weight:700;line-height:1.35}
+.task.done .ttl{text-decoration:line-through;color:var(--sub)}
+.task.skip{opacity:.5}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.ctl{display:flex;align-items:center;gap:6px}
+.clock{font-family:Silkscreen,monospace;font-size:13px;color:var(--sub);min-width:46px;text-align:right}
+.run .clock{color:#e0587b}
+.ib{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 var(--sh);padding:0}
+.ib svg{width:16px;height:16px}
+.ib.play{background:var(--pink)}
+.sm{border:2px solid var(--line);background:#fff;border-radius:10px;font-size:12px;padding:4px 8px;min-height:32px}
+@media(max-width:520px){.task{grid-template-columns:30px 48px minmax(0,1fr)}.ctl{grid-column:2/-1;justify-content:flex-end}}
+.restnote{background:var(--green);border:2px dashed var(--green2);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+</style>
+<section class="view on" id="v-today">
+  <div class="hometop"><span class="muted" id="homeHint" style="flex:1;align-self:center"></span><button class="btn" data-act="editHome" id="editBtn">調整首頁格子</button></div>
+  <div class="home" id="home"></div>
+  <div class="hiddenbar" id="hiddenbar"></div>
+</section>
+
+<!-- 行事曆 -->
+<style>
+.calhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.calhead .lbl{flex:1;text-align:center;border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;font-weight:700}
+.sq{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;box-shadow:0 2px 0 var(--sh);font-size:20px;font-weight:700}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.calgrid .wd{text-align:center;font-weight:700;font-size:14px}
+.day{border:2px solid #f0dfc8;background:#fff;border-radius:12px;min-height:58px;padding:4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day .num{font-family:Silkscreen,monospace;font-size:15px}
+.day.out{opacity:.4}
+.day.exam{background:var(--coral);border-color:#f07b70;color:#fff}
+.day.sel{border-color:var(--ink);border-width:3px}
+.day.today .num{background:var(--yel);border-radius:6px;padding:0 5px;color:var(--ink)}
+.day .dots{display:flex;gap:3px}.day .dots i{width:6px;height:6px;border-radius:2px;background:var(--pink2)}
+.day.exam .dots i{background:#fff}
+.day .ex{font-size:11px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.calwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.calwrap{grid-template-columns:minmax(0,1fr)}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px}
+.wcol{border:2px solid #f0dfc8;border-radius:14px;background:#fff;padding:8px;min-height:200px}
+.wcol.sel{border-color:var(--ink)}
+.wcol h4{margin:0 0 6px;font-size:14px;text-align:center}
+.wtask{font-size:12px;background:var(--pink);border-radius:8px;padding:4px 6px;margin-bottom:5px;line-height:1.3}
+.wtask.opt{background:var(--lav)}.wtask.ex{background:var(--coral);color:#fff;font-weight:700}
+.tl{position:relative;margin-top:12px;border-left:2px solid var(--line);margin-left:46px}
+.tl .h{position:absolute;left:-46px;width:40px;text-align:right;font-family:Silkscreen,monospace;font-size:11px;color:var(--sub);transform:translateY(-7px)}
+.tl .hl{position:absolute;left:0;right:0;border-top:1.5px dashed #f0dfc8}
+.tl .blk{position:absolute;left:8px;right:4px;border-radius:12px;border:2px solid var(--pink2);background:var(--pink);padding:3px 10px;font-size:13px;overflow:hidden;line-height:1.3}
+.tl .blk.opt{background:var(--lav);border-color:var(--lav2)}
+.tl .blk.leis{background:var(--green);border-color:var(--green2)}
+.tl .blk.done{opacity:.55}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:2px dashed #f0dfc8}
+.mv{display:flex;flex-direction:column;gap:2px}
+.mv button{width:30px;height:22px;border:1.5px solid var(--line);background:#fff;border-radius:6px;font-size:11px;line-height:1;padding:0}
+.plan .acts{display:flex;gap:4px}
+.legend{font-size:13px;color:var(--sub);margin-top:10px}
+</style>
+<style>
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clist li{display:flex;align-items:center;gap:10px;background:var(--c);border:2px solid rgba(90,61,43,.18);border-radius:12px;padding:6px 10px}
+.clist .px{font-size:14px;line-height:1.1;display:flex;flex-direction:column;min-width:44px}
+.clist small{font-size:11px;color:var(--sub)}
+.clist b{flex:1}
+.clsbox{display:grid;gap:8px;margin-bottom:12px;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.clsbox .sm{justify-self:end}
+.day .dots i.c{background:var(--blue2)}
+.sw2{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1.5px solid rgba(90,61,43,.3)}
+</style>
+<section class="view" id="v-cal">
+  <div class="calwrap">
+    <div class="card">
+      <div class="calhead"><button class="sq" data-act="calPrev" aria-label="上一個">‹</button><div class="lbl" id="calLbl"></div><button class="sq" data-act="calNext" aria-label="下一個">›</button></div>
+      <div class="tabs" id="calTabs"></div>
+      <div id="calBody"></div>
+      <p class="legend">珊瑚紅為考試日・藍色小點為課程・粉色小點為學習任務・點日期查看當日計畫</p>
+    </div>
+    <div class="card" id="dayPanel"></div>
+  </div>
+</section>
+
+<!-- 學習中心 -->
+<style>
+.sgrp h3{margin:12px 0 6px;font-size:18px}
+.sgrp h3:first-child{margin-top:0}
+.subj{border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 14px;min-height:40px;box-shadow:0 2px 0 var(--sh);font-weight:700}
+.subj.on{background:var(--pink);border-color:var(--pink2)}
+.stack2{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:760px){.stack2{grid-template-columns:minmax(0,1fr)}}
+textarea,input[type=text],input[type=date],input[type=time],input[type=number],select{width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;font-size:16px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.todo{list-style:none;padding:0;margin:8px 0}
+.todo li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px dashed #f0dfc8}
+.todo li.d span{text-decoration:line-through;color:var(--sub)}
+.todo span{flex:1}
+.x{border:0;background:none;color:var(--sub);font-size:18px;width:32px;height:32px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.stat3 div{background:var(--yel);border:2px solid var(--yel2);border-radius:14px;padding:8px;text-align:center;font-size:13px}
+.stat3 b{display:block;font-family:Silkscreen,monospace;font-size:20px}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{padding:8px 0;border-bottom:2px dashed #f0dfc8;font-size:14px}
+</style>
+<section class="view" id="v-study">
+  <div class="card sgrp" id="subjList"></div>
+  <div class="stack2" id="subjDetail"></div>
+</section>
+
+<!-- 寵物 -->
+<style>
+.room{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--line);aspect-ratio:16/6.2;min-height:200px}
+.room>svg{position:absolute;inset:0;width:100%;height:100%}
+.petbox{position:absolute;left:50%;bottom:10%;width:min(28%,170px);transform:translateX(-50%)}
+.petbox .pw{animation:bob 1.6s steps(2) infinite}
+.petbox.hop .pw{animation:hop .5s steps(3) 2}
+@keyframes bob{50%{transform:translateY(-6%)}}
+@keyframes hop{50%{transform:translateY(-22%)}}
+.pw{position:relative}
+.pw>svg,.pw>img{width:100%;display:block;image-rendering:pixelated}
+.pw>img{border-radius:12px}
+.acc{position:absolute;left:50%;transform:translateX(-50%);width:46%;top:-26%}
+.acc.flower{width:30%;top:-12%;left:72%}
+.acc.bow{width:40%;top:-10%;left:26%}
+.room .say{position:absolute;left:50%;top:6%;transform:translateX(8%);max-width:46%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700}
+.hearts{position:absolute;inset:0;pointer-events:none}
+.hearts i{position:absolute;width:16px;height:14px;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gift{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;text-align:center;box-shadow:0 3px 0 var(--sh);min-height:96px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gift svg{width:34px;height:34px}
+.gift.lock{background:#f6efe3;color:var(--sub);box-shadow:none}
+.gift.lock svg{opacity:.35}
+.gift small{font-size:12px}
+.gift.eq{background:var(--green);border-color:var(--green2)}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.petc{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--sh)}
+.petc svg{width:56px;height:56px}
+.petc.on{background:var(--green);border-color:var(--green2)}
+.nextg{display:flex;align-items:center;gap:12px;margin:12px 0}
+.nextg .bar{flex:1}
+</style>
+<style>
+.room2{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink);aspect-ratio:16/10;width:100%}
+.room2 .wall{position:absolute;left:0;right:0;top:0;height:56%}
+.room2 .floor{position:absolute;left:0;right:0;bottom:0;height:44%;border-top:3px solid var(--ink)}
+.room2 .win{position:absolute;left:7%;top:14%;width:26%;height:66%;border:3px solid var(--ink);border-radius:6px;overflow:hidden}
+.room2 .win svg{width:100%;height:100%;display:block}
+.room2 .slots{position:absolute;left:3%;right:3%;top:40%;bottom:3%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr 1fr}
+.slot2{border:0;background:none;padding:0;position:relative;border-radius:10px}
+.slot2 svg{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:calc(var(--s,1)*100%);max-height:180%;image-rendering:pixelated}
+.deco .slot2{outline:2px dashed rgba(90,61,43,.5);outline-offset:-3px;cursor:pointer}
+.deco .slot2:hover{background:rgba(255,255,255,.4)}
+.room2 .petbox{position:absolute;bottom:4%;left:50%;width:min(19%,130px);transform:translateX(-50%);z-index:3}
+.room2 .petbox.two.p0{left:38%}.room2 .petbox.p1{left:64%}
+.room2:has(.deco) .petbox{pointer-events:none;opacity:.75}
+.room2 .say{position:absolute;right:4%;top:8%;max-width:52%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;z-index:4}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.itm2{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 3px 0 var(--sh);font-size:14px}
+.itm2>svg,.itm2 .sw{width:44px;height:44px}
+.sw{display:block;border-radius:10px;border:2px solid var(--ink);overflow:hidden}
+.sw svg{width:100%;height:100%;display:block}
+.itm2 small{font-size:12px;color:var(--sub)}
+.itm2 .btn{min-height:36px;padding:2px 14px;font-size:14px}
+.itm2.use{background:var(--green);border-color:var(--green2)}
+.itm{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 10px;min-height:44px;font-weight:700;font-size:14px}
+.itm svg{width:26px;height:26px}
+.itm.on{background:var(--pink);border-color:var(--pink2)}
+.fcode{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--yel);border:2px solid var(--yel2);border-radius:16px;padding:12px 16px}
+.fcode div{flex:1;min-width:140px}.fcode b{display:block;font-size:28px;letter-spacing:.12em}
+.flist{list-style:none;padding:0;margin:0}
+.flist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed #f0dfc8}
+.flist li>div:nth-child(2){flex:1}
+.flist .pw{width:48px;flex:none}
+h3.sec{font-size:16px;margin:18px 0 8px}h3.sec:first-child{margin-top:0}
+h3.sec small{font-weight:400;margin-left:6px}
+</style>
+<section class="view" id="v-pet"></section>
+<style>
+.pstat{display:grid;gap:6px;margin-top:12px}
+.pst{display:grid;grid-template-columns:3em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.pst .bar{height:14px}.pst b{font-size:13px;text-align:right}
+.sickb{background:#e3f0ff;border:2px dashed var(--blue2);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700}
+.pw.sick,.iso .sick{filter:saturate(.35) brightness(.96)}
+.isowrap{position:relative;max-width:760px;margin:0 auto;border:2px solid var(--blue2);border-radius:22px;background:#d6eefc;background-image:radial-gradient(#fff 1.5px,transparent 2px);background-size:22px 22px;padding:2% 4% 0;overflow:hidden}
+.isowrap.sm{max-width:520px;cursor:pointer}
+.iso{width:100%;display:block}
+.iso .bob{animation:bob2 1.6s steps(2) infinite}
+.iso.hop .bob{animation:hop2 .5s steps(3) 2}
+@keyframes bob2{50%{transform:translateY(-2px)}}
+@keyframes hop2{50%{transform:translateY(-12px)}}
+.iso .hit{fill:rgba(255,255,255,.04);stroke:#5a3d2b;stroke-width:.7;stroke-dasharray:2 1.5;cursor:pointer}
+.iso .hit:hover,.iso .hit:focus{fill:rgba(255,255,255,.45)}
+.iso .hit.busy{fill:rgba(255,143,171,.22)}
+.isowrap .say{position:absolute;right:4%;top:5%;max-width:46%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;z-index:2}
+.roomtop{display:flex;align-items:center;gap:12px;margin-bottom:14px;max-width:760px;margin-inline:auto}
+.roomtop h2{flex:1;margin:0;font-size:20px}
+</style>
+<section class="view" id="v-room"></section>
+
+<!-- 紀錄 -->
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.sum .card{text-align:center;padding:14px}
+.sum b{display:block;font-family:Silkscreen,monospace;font-size:30px;line-height:1.1}
+.sum .card:nth-child(1){background:var(--yel);border-color:var(--yel2)}
+.sum .card:nth-child(2){background:var(--pink);border-color:var(--pink2)}
+.sum .card:nth-child(3){background:var(--blue);border-color:var(--blue2)}
+.sum .card:nth-child(4){background:var(--green);border-color:var(--green2)}
+.logl{list-style:none;margin:0;padding:0}
+.logl li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:2px dashed #f0dfc8}
+.logl .dt b{font-family:Silkscreen,monospace;font-size:16px;display:block}
+.logl .dt small{color:var(--sub);font-size:12px}
+.logl .st{font-family:Silkscreen,monospace;font-size:16px;text-align:right;white-space:nowrap}
+.logl .ln{font-size:13px;margin-top:5px;color:var(--sub)}
+.mtag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue);margin-left:4px}
+</style>
+<section class="view" id="v-log"></section>
+
+</main>
+
+<!-- nav -->
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffdf7;border-top:2px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;max-width:170px;border:0;background:none;border-radius:16px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;color:var(--sub)}
+nav button svg{width:22px;height:22px}
+nav button.on{background:var(--pink);color:var(--ink)}
+@media(max-width:480px){nav button{flex-direction:column;gap:0;font-size:12px}}
+#modal{position:fixed;inset:0;background:rgba(90,61,43,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal.on{display:flex}
+#modal .card{width:min(520px,100%);max-height:90vh;overflow:auto}
+.f{display:grid;gap:10px}
+.f label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f .ck{display:flex;align-items:center;gap:8px;font-weight:700}
+.f .ck input{width:22px;height:22px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--yel);border:2px solid var(--yel2);border-radius:16px;padding:10px 18px;font-weight:700;box-shadow:0 4px 0 #d9a92a;display:none;z-index:60;max-width:90vw;text-align:center}
+#toast.on{display:block;animation:pop .3s steps(3)}
+@keyframes pop{from{transform:translate(-50%,20px)}}
+/* mini window */
+body.mini header,body.mini .sample,body.mini nav,body.mini main{display:none}
+#mini{display:none;padding:14px}
+body.mini #mini{display:block}
+body.mini{padding:0}
+</style>
+<nav id="nav">
+  <button data-go="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>今日</button>
+  <button data-go="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>行事曆</button>
+  <button data-go="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5.5c3-1.5 6-1.5 9 1 3-2.5 6-2.5 9-1V19c-3-1.5-6-1.5-9 1-3-2.5-6-2.5-9-1z M12 6.5V20"/></svg>學習</button>
+  <button data-go="pet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.8C20 15.4 12 20 12 20z"/></svg>寵物</button>
+  <button data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 17V10M12 17V5M17 17v-4"/></svg>紀錄</button>
+</nav>
+<div id="mini"></div>
+<div id="modal"><div class="card" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const K='tsc-v2';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='日一二三四五六';
+const mins=t=>{const[h,m]=(t||'0:0').split(':').map(Number);return h*60+m};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- pixel art (原創角色) ---------- */
+const PAL={k:'#5a3d2b',w:'#fffdf6',p:'#ff9fb2',g:'#7cc96b',y:'#ffd86b',b:'#b3713f',c:'#a9dcf7',r:'#ff6f8a',e:'#3b2a20',s:'#fff3a0',o:'#f5c443',l:'#c9a6f2'};
+const PETS={
+ mochi:{name:'麻糬丸',px:["......gg......",".....gg.g.....","....kkkkkk....","..kkwwwwwwkk..",".kwwwwwwwwwwk.",".kwwwwwwwwwwk.","kwwwewwwwewwwk","kwppwwwwwwppwk","kwwwwwkkwwwwwk","kwwwwwwwwwwwwk",".kwwwwwwwwwwk.","..kkkkkkkkkk.."]},
+ pudding:{name:'布丁仔',px:["....kkkkkk....","...kbbbbbbk...","..kbbbbbbbbk..","..kyybyybyyk..",".kyyyyyyyyyyk.",".kyyeyyyyeyyk.",".kyppyyyyppyk.",".kyyyykkyyyyk.","kyyyyyyyyyyyyk","kyyyyyyyyyyyyk","kkkkkkkkkkkkkk","kwwwwwwwwwwwwk",".kkkkkkkkkkkk."]},
+ cloud:{name:'雲朵寶',px:["....kkk.kkk...","...kccckccck..","..kccccccccck.",".kkccccccccckk","kcccccccccccck","kcccecccceccck","kcppccccccppck","kccccckkccccck","kcccccccccccck",".kkcckkkkcckk.","...kk....kk..."]},
+ berry:{name:'莓莓',px:["....g.gg.g....",".....gggg.....","...kkggggkk...","..krrrggrrrk..",".krrsrrrrsrrk.",".krrerrrrerrk.",".krpprrrrpprk.",".krrrrkkrrrrk.","..krsrrrrsrk..","...krrrrrrk...","....krrrrk....",".....kkkk....."]}
+};
+const ACC={
+ crown:["o..o..o","oo.o.oo","ooooooo","orooroo"],
+ hat:["....w..","...rr..","..rrrr.",".rrrrrr","wwwwwww"],
+ bow:["pp...pp","pppkppp","pp...pp"],
+ flower:[".p.p.","ppypp",".p.p."],
+ star:["...o...","..ooo..","ooooooo",".ooooo.",".oo.oo.","oo...oo"],
+ heart:[".pp.pp.","ppppppp","ppppppp",".ppppp.","..ppp..","...p..."],
+ cake:["..r....",".wwwww.","ppppppp","wwwwwww","ppppppp"],
+ pud:["..bbb..",".bbbbb.",".yyyyy.","yyyyyyy","wwwwwww"],
+ note:["...kkk.","...k.k.","...k.k.",".kkk.k.","kkkkkk.",".kk.kk."],
+ leaf:["...gg..","..ggg..",".gggg..","gggg...","..k....",".k....."]
+};
+function px(rows,cls=''){const w=Math.max(...rows.map(r=>r.length)),h=rows.length;let o='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(PAL[c])o+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${PAL[c]}"/>`}));return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
+const ICON={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#3f7a26" stroke-width="3.2" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ play:'<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#5a3d2b"/></svg>',
+ pause:'<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="#5a3d2b"/></svg>'
+};
+
+/* ---------- 範例資料 ---------- */
+function seed(){
+ return {v:2,nick:'小讀者',stars:0,earned:0,starLog:{},exams:[],leisure:{start:'20:15',end:'23:00',note:'打電動、看劇'},
+  subjects:[],tasks:{},tpl:[],modes:{},pet:{id:'mochi',img:null,acc:null,name:''},
+  home:{order:['hello','cls','count','prog','tasks','leis','pet'],hidden:[],size:{tasks:'L'}},types:['複習','預習','作業','考古題']};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.v)S=seed();
+function migrate(){
+if(!S.room){S.v=2;S.earned=S.earned??S.stars;S.inv={};S.owned=['cream','wood','sky'];S.room={wall:'cream',floor:'wood',view:'sky',items:{}};S.friends=[];if(S.pet.acc)S.pet.acc=null}
+migR=r=>{if(!r.items){r.items={};(r.slots||[]).forEach((id,n)=>{if(id)r.items[`f-${n%6}-${n<6?1:4}`]=id});delete r.slots}};migR(S.room);
+if(!S.classes){S.clsFix1=1;S.clsFix2=1;S.clsFix3=1;const c=(wd,start,end,name,room,color)=>({id:uid(),wd,start,end,name,room,color});S.classes=[c(1,'10:10','12:00','體育','','mint'),c(1,'15:10','17:00','台灣政商家族史','DH303','peri'),c(2,'10:10','12:00','Excel','AC207','sky'),c(2,'13:10','16:00','專案管理','','coral'),c(4,'09:10','12:00','數學','MB109','purple'),c(4,'13:10','16:00','程式','FB203','lav'),c(5,'10:10','12:00','經典閱讀與思辨','MB108','pink'),c(5,'13:10','15:00','英文','DA106','peri')];S.term={start:'2026-12-14',end:'2027-01-08',skip:['2026-12-25','2027-01-01']};if(!S.home.order.includes('cls'))S.home.order.splice(1,0,'cls')}
+if(!S.clsFix1){S.classes.forEach(c=>{if(c.name!=='開會'&&c.start.endsWith(':00'))c.start=c.start.slice(0,3)+'10'});S.clsFix1=1}
+if(!S.clsFix2){S.classes.forEach(c=>{if(c.name!=='開會'&&c.end.endsWith(':50'))c.end=pad(+c.end.slice(0,2)+1)+':00'});S.clsFix2=1}
+if(!S.clsFix3){S.classes=S.classes.filter(c=>c.name!=='開會');S.clsFix3=1}
+if(!S.cfg)S.cfg={taskStar:5,waterStar:5};
+if(!S.water){S.water={goal:3,log:{},got:{}};if(!S.home.order.includes('water'))S.home.order.splice(Math.max(0,S.home.order.indexOf('prog')+1),0,'water')}
+(S.friends||[]).forEach(f=>migR(f.room));
+if(!S.me)S.me={code:Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')};
+}
+var migR;
+migrate();
+const CFG=window.TAMA_CONFIG||{};
+let sb=null,user=null,pushT=null,FR=[],authDone=false,pendingAdd=null,pipWin=null;
+try{if(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey)}catch(e){sb=null}
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}syncPush()};
+
+/* ---------- state helpers ---------- */
+/* ---------- 雲端同步 ---------- */
+const newCode=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+function setSync(t){const el=document.getElementById('syncLine');if(el)el.textContent=t}
+function syncPush(){if(!sb||!user)return;clearTimeout(pushT);setSync('同步中…');pushT=setTimeout(pushNow,1200)}
+async function pushNow(){if(!sb||!user)return;const d=today(),st=stats(d),now=new Date().toISOString();
+ const [a,b]=await Promise.all([sb.from('app_state').upsert({user_id:user.id,data:S,updated_at:now}),sb.from('profiles').upsert({user_id:user.id,code:S.me.code,nick:S.nick,pet:S.pet,room:S.room,prog:{date:d,req:st.req,done:st.reqDone},updated_at:now})]);
+ setSync(a.error||b.error?'同步失敗，連上網路後會再試':`已同步・${user.email}`)}
+async function ensureProfile(){const {data}=await sb.from('profiles').select('code').eq('user_id',user.id).maybeSingle();if(data){S.me.code=data.code;return}
+ for(let i=0;i<6;i++){const {error}=await sb.from('profiles').insert({user_id:user.id,code:S.me.code,nick:S.nick,pet:S.pet,room:S.room});if(!error)return;if(!/duplicate|unique/i.test(error.message))return;S.me.code=newCode()}}
+async function pull(){if(!sb||!user)return;const {data,error}=await sb.from('app_state').select('data').eq('user_id',user.id).maybeSingle();if(error){setSync('同步失敗，連上網路後會再試');return}
+ const r=data&&data.data;if(r&&(r.ts||0)>(S.ts||0)){const code=S.me.code;S=r;migrate();S.me.code=code;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}else pushNow();
+ await claimGifts();setSync(`已同步・${user.email}`)}
+const okPet=p=>p&&PETS[p.id]?p:{id:'mochi',acc:null,img:null};
+const toF=p=>{const room=p.room&&typeof p.room==='object'?p.room:{wall:'cream',floor:'wood',view:'sky',items:{}};migR(room);return {uid:p.user_id,code:p.code,name:p.nick||'好友',pet:okPet(p.pet),room,prog:p.prog&&p.prog.date===today()?p.prog:{req:0,done:0},got:(S.giftSent||{})[p.user_id]||0}};
+async function loadFriends(){if(!sb||!user){FR=[];return}const {data:fs}=await sb.from('friends').select('friend_id').eq('user_id',user.id);const ids=(fs||[]).map(x=>x.friend_id);if(!ids.length){FR=[];return}const {data:ps}=await sb.from('profiles').select('user_id,code,nick,pet,room,prog').in('user_id',ids);FR=(ps||[]).map(toF)}
+async function claimGifts(){if(!sb||!user)return;const {data}=await sb.from('gifts').update({claimed:true}).eq('to_id',user.id).eq('claimed',false).select('from_id,kind,item,amount');if(!data||!data.length)return;
+ await loadFriends();const nm=id=>FR.find(f=>f.uid===id)?.name||'好友',msg=[];
+ care(0,10);data.forEach(g=>{if(g.kind==='star'){S.stars+=g.amount;msg.push(`${nm(g.from_id)} 送你 ${g.amount} ★`)}else if(item(g.item)){S.inv[g.item]=(S.inv[g.item]||0)+g.amount;msg.push(`${nm(g.from_id)} 送你${item(g.item).name}`)}});
+ save();render();toast('收到禮物！'+msg.join('、'))}
+async function afterLogin(){if(authDone)return;authDone=true;setSync('同步中…');await ensureProfile();await pull();await loadFriends();if(pendingAdd){const c=pendingAdd;pendingAdd=null;await addFriend(c)}render()}
+function authModal(msg=''){if(!sb)return;modal(`<h2>登入 Tama Study Club</h2><p class="muted" style="margin-top:0">登入後，電腦和手機會同步同一份資料，也能加好友。</p>${msg?`<div class="restnote">${esc(msg)}</div>`:''}<form class="f"><label>Email<input type="email" name="em" id="authEm" autocomplete="email" required></label><label>密碼（至少 6 個字）<input type="password" name="pw" id="authPw" autocomplete="current-password" minlength="6" required></label><div class="row"><button class="btn pk" style="flex:1">登入</button><button class="btn" style="flex:1" type="button" data-act="signUp">註冊新帳號</button></div></form><button class="btn dash" data-act="localOnly" style="margin-top:12px">先在這台裝置使用</button>`,fd=>{signIn(fd.get('em'),fd.get('pw'));return false})}
+const authErr=m=>/Invalid login/i.test(m)?'Email 或密碼不對':/not confirmed/i.test(m)?'還沒完成信箱驗證，請先點確認信裡的連結':/already registered/i.test(m)?'這個 Email 已經註冊過，請直接登入':/rate limit|security purposes/i.test(m)?'操作太頻繁，請稍等一分鐘再試':m;
+async function signIn(em,pw){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)authModal('登入失敗：'+authErr(error.message))}
+if(sb){sb.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;
+ if(u){user=u;closeM();setTimeout(afterLogin,0)}
+ else{user=null;FR=[];authDone=false;setSync('資料存在這台裝置。');if(ev==='INITIAL_SESSION'&&!S.localOnly)setTimeout(()=>authModal(),0);if(ev==='SIGNED_OUT')render()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user){pull();loadFriends().then(()=>{if(view==='pet'||view==='room')render()})}});
+ addEventListener('online',()=>{if(user)pushNow()})}
+
+let view='today',sel=today(),calMode='month',curSub=S.subjects[0]?.id,editHome=false,petSay='';
+const dayT=d=>S.tasks[d]||(S.tasks[d]=[]);
+const subj=id=>S.subjects.find(s=>s.id===id);
+const el=t=>t.el+(t.run?Date.now()-t.run:0);
+const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}:${pad(m)}:${pad(s%60)}`:`${pad(m)}:${pad(s%60)}`};
+const hm=ms=>{const m=Math.round(ms/60000);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
+const mode=d=>S.modes[d]||'normal';
+const MODES={normal:'一般',easy:'輕鬆',rest:'休息'};
+const GCOL={'雅思':'#cdeafc','大學':'#ffe596'};
+const scol=s=>GCOL[s?.group]||'#e6dafc';
+function stats(d){const ts=dayT(d),req=ts.filter(t=>t.req),opt=ts.filter(t=>!t.req);return{req:req.length,reqDone:req.filter(t=>t.done).length,opt:opt.length,optDone:opt.filter(t=>t.done).length,optSkip:opt.filter(t=>t.skip).length,plan:ts.reduce((a,t)=>a+Math.max(0,mins(t.end)-mins(t.start)),0)*60000,act:ts.reduce((a,t)=>a+el(t),0)}}
+const exams=()=>[...S.exams].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const examOn=d=>S.exams.filter(e=>e.date===d);
+const CCOL={mint:['薄荷綠','#bff0e0'],sky:['天空藍','#cdeafc'],peri:['長春花藍','#d5dcff'],lav:['淡紫','#e6dafc'],purple:['粉紫','#f2d2fb'],pink:['草莓粉','#ffc2d1'],coral:['珊瑚紅','#ffc9c2'],yel:['布丁黃','#ffe596']};
+const WDN=['日','一','二','三','四','五','六'];
+const classesOn=d=>{const t=S.term;if(!t||d<t.start||d>t.end||t.skip.includes(d))return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))};
+const normalCls=d=>{const t=S.term;if(!t||d<t.start||d>t.end)return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w)};
+const ccol=c=>(CCOL[c.color]||CCOL.sky)[1];
+const dlabel=d=>{const x=parse(d);return `${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- 寵物語錄 ---------- */
+const CHEER=['今天也一起加油吧！','慢慢來，有在前進就很棒','我在旁邊陪你讀喔','專心的你好帥氣','喝口水再繼續～','一題一題來就好'];
+const DONE=['完成了！好厲害','又前進一步了～','你今天超認真的','做得好，給你拍拍手'];
+const REST=['今天好好休息，明天再出發','休息也是計畫的一部分喔','充電中…zzz'];
+const PAT=['嘿嘿，好舒服～','再摸一下嘛','今天也辛苦了','最喜歡你了！'];
+const PLAY=['一起轉圈圈！','比賽誰跳得高～','好開心有朋友來玩','我們是讀書好夥伴！'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- 商店與房間 ---------- */
+Object.assign(PAL,{d:'#8a5a33',t:'#f3c98b'});
+const SP={cake:ACC.cake,pud:ACC.pud,
+ onigiri:["...kk...","..kwwk..",".kwwwwk.","kwwwwwwk","kweeeewk","kkkkkkkk"],
+ milk:[".kkkk.",".kwwk.","kwwwwk","kcccck","kcwwck","kcccck","kwwwwk","kkkkkk"],
+ cookie:[".kkkkk.","kbbebbk","kbbbbek","kebbbbk","kbbebbk",".kkkkk."],
+ med:["..kkk..",".kwwwk.","krrrrrk","krwwwrk","krwrwrk","krwwwrk","krrrrrk",".kkkkk."],
+ apple:["....g..","...k...",".krkrk.","krwrrrk","krrrrrk","krrrrrk",".krrrk.","..kkk.."],
+ bed:["kk............","kwk...........","kwk...........","kwkkkkkkkkkkkk","kwkwwppppppppk","kwkwwppppppppk","kkkkkkkkkkkkkk","kd..........dk"],
+ desk:["kkkkkkkkkkkk","kttttttttttk","kkkkkkkkkkkk",".kd......dk.",".kd......dk.",".kd......dk.",".kk......kk."],
+ lamp:["..kkkk..",".kyyyyk.","kyyyyyyk","kkkkkkkk","...kk...","...kk...","...kk...","..kkkk.."],
+ plant:["..g..g..",".gg.gg..","..gggg.g",".gggggg.","..gggg..",".kkkkkk.",".kbbbbk.",".kbbbbk.","..kkkk.."],
+ rug:["..pppppppppp..",".ppwppwppwppp.","pppppppppppppp",".ppwppwppwppp.","..pppppppppp.."],
+ shelf:["kkkkkkkkkk","krryggcclk","krryggcclk","kkkkkkkkkk","kbbllrryyk","kbbllrryyk","kkkkkkkkkk","kd......dk"],
+ bear:["kk....kk","kbkkkkbk","kbbbbbbk","kbebbebk","kbbttbbk",".kbbbbk.","kbbbbbbk","kbbkkbbk",".kk..kk."],
+ clock:["..kkkk..",".kwwwwk.","kwwkwwwk","kwwkwwwk","kwwkkkwk","kwwwwwwk",".kwwwwk.","..kkkk.."],
+ poster:["kkkkkkkkk","klllolllk","kllooollk","koooooook","klooooolk","klolllolk","klllllllk","klwwwwwlk","kkkkkkkkk"],
+ frame:["kkkkkkkkkk","kddddddddk","kdccccccdk","kdcwccccdk","kdcccgccdk","kdcgggggdk","kddddddddk","kkkkkkkkkk"],
+ calendar:["..k..k..","kkkkkkkk","krrrrrrk","kwwwwwwk","kwkwkwwk","kwwwwwwk","kwkwwkwk","kwwwwwwk","kkkkkkkk"],
+ cert:["kkkkkkkkkk","kyyyyyyyyk","kywwwwwwyk","kywkkkkwyk","kywwwwrwyk","kyyyyyyyyk","kkkkkkkkkk"],
+ wshelf:["...gg.....","..gggg..rr","..kbbk..rr","..kbbk..cc","kkkkkkkkkk","kddddddddk",".k......k."],
+ garland:["kkkkkkkkkkkk","rr.yy.gg.cc.",".r..y..g..c."],
+ tree:["....o....","...ggg...","..ggrgg..",".ggggggg.","..ggygg..",".gggggrg.","ggggggggg","....d....","...kkk..."]};
+const CHK=(a,b,n)=>`background-color:${a};background-image:conic-gradient(${b} 25%,transparent 0 50%,${b} 0 75%,transparent 0);background-size:${n}px ${n}px`;
+const SKIN={
+ cream:'background:#fff3dc;background-image:linear-gradient(#f2dcb6 2px,transparent 2px),linear-gradient(90deg,#f2dcb6 2px,transparent 2px);background-size:16px 16px',
+ dots:'background:#ffd9e3;background-image:radial-gradient(#fff 3px,transparent 3.5px);background-size:18px 18px',
+ mint:'background:repeating-linear-gradient(90deg,#d4f0d8 0 14px,#e9f8eb 14px 28px)',
+ pudw:CHK('#fff3c4','#ffe58a',24),
+ nightw:'background:#3a3f7a;background-image:radial-gradient(#fff6c9 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:40px 34px,23px 19px;background-position:0 0,11px 7px',
+ wood:'background:repeating-linear-gradient(0deg,#dcaa70 0 12px,#c48c52 12px 14px)',
+ grass:'background:#9bd673;background-image:radial-gradient(#7fc25a 2px,transparent 2.5px);background-size:14px 12px',
+ pinkc:CHK('#fff','#ffc2d1',28),
+ tile:CHK('#fff','#cdeafc',28)};
+const ITEMS=[
+ {id:'cake',cat:'food',name:'草莓蛋糕',price:10,fill:30,msg:['好甜！吃完一起繼續加油','謝謝你～能量補滿了']},
+ {id:'pud',cat:'food',name:'布丁',price:10,fill:30,msg:['軟綿綿的好好吃','布丁讓人心情變好呢']},
+ {id:'onigiri',cat:'food',name:'飯糰',price:8,fill:40,msg:['吃飽才有力氣讀書！']},
+ {id:'milk',cat:'food',name:'牛奶',price:6,fill:20,msg:['咕嚕咕嚕，長高高～']},
+ {id:'cookie',cat:'food',name:'餅乾',price:5,fill:15,msg:['喀滋喀滋，好香']},
+ {id:'med',cat:'med',name:'感冒藥',price:15},{id:'apple',cat:'food',name:'蘋果',price:5,fill:20,msg:['一天一蘋果，讀書沒煩惱']},
+ {id:'bed',cat:'furn',name:'小床',price:40,s:1.5},{id:'desk',cat:'furn',name:'書桌',price:30,s:1.25},{id:'lamp',cat:'furn',name:'檯燈',price:15,s:.65},{id:'plant',cat:'furn',name:'盆栽',price:15,s:.65},
+ {id:'clock',cat:'wallitem',name:'時鐘',price:15},{id:'poster',cat:'wallitem',name:'星星海報',price:15},{id:'frame',cat:'wallitem',name:'風景畫',price:20},{id:'calendar',cat:'wallitem',name:'月曆',price:10},{id:'cert',cat:'wallitem',name:'獎狀',price:30},{id:'wshelf',cat:'wallitem',name:'壁掛層架',price:20},{id:'garland',cat:'wallitem',name:'彩旗',price:15},
+ {id:'rug',cat:'furn',name:'地毯',price:20,s:1.5},{id:'shelf',cat:'furn',name:'書櫃',price:35,s:1},{id:'bear',cat:'furn',name:'小熊玩偶',price:25,s:.65},{id:'tree',cat:'furn',name:'聖誕樹',price:30,s:1},
+ {id:'cream',cat:'wall',name:'奶油格紋',price:0},{id:'dots',cat:'wall',name:'草莓點點',price:30},{id:'mint',cat:'wall',name:'薄荷條紋',price:30},{id:'pudw',cat:'wall',name:'布丁格子',price:30},{id:'nightw',cat:'wall',name:'夜空',price:40},
+ {id:'wood',cat:'floor',name:'木地板',price:0},{id:'grass',cat:'floor',name:'草地',price:25},{id:'pinkc',cat:'floor',name:'粉紅格紋',price:25},{id:'tile',cat:'floor',name:'藍白磁磚',price:25},
+ {id:'sky',cat:'view',name:'藍天白雲',price:0},{id:'night',cat:'view',name:'星空夜晚',price:30},{id:'snow',cat:'view',name:'下雪天',price:30},{id:'sakura',cat:'view',name:'櫻花季',price:30},
+ {id:'bow',cat:'acc',name:'小蝴蝶結',price:20},{id:'hat',cat:'acc',name:'聖誕帽',price:25},{id:'flower',cat:'acc',name:'小花',price:20},{id:'crown',cat:'acc',name:'皇冠',price:50}];
+const CATS={food:'食物',med:'藥品',furn:'家具',wallitem:'牆面裝飾',wall:'壁紙',floor:'地板',view:'窗景',acc:'配件'};
+const PERM=['wall','floor','view','acc'];
+const item=id=>ITEMS.find(i=>i.id===id);
+function viewSvg(v){const dots=(a,f)=>a.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`).join('');let c;
+ if(v==='night')c='<rect width="40" height="30" fill="#2f3570"/><path fill="#fff6c9" d="M29 4h3v1h1v4h-1v1h-3v-1h2v-1h1v-2h-1v-1h-2z"/>'+dots([[5,6],[12,3],[18,10],[8,17],[23,5],[34,16],[15,21],[30,21],[3,12]],'#fff')+'<rect y="25" width="40" height="5" fill="#3d6b4a"/>';
+ else if(v==='snow')c='<rect width="40" height="30" fill="#c9d9ea"/>'+dots([[4,3],[11,8],[17,2],[25,6],[33,3],[7,14],[15,17],[28,12],[36,9],[21,20],[3,21],[31,19]],'#fff')+'<rect y="24" width="40" height="6" fill="#fff"/>';
+ else if(v==='sakura')c='<rect width="40" height="30" fill="#d6efff"/><rect y="25" width="40" height="5" fill="#b5e38f"/><rect x="8" y="12" width="2" height="13" fill="#8a5a33"/><path fill="#ffc2d1" d="M3 6h12v2h2v5H1v-5h2z"/>'+dots([[22,5],[27,10],[33,7],[24,16],[31,19],[19,12],[36,14]],'#ff9fb2');
+ else c='<rect width="40" height="30" fill="#bfe6fb"/><path fill="#fff" d="M4 6h8v2h3v2H2V8h2zM22 12h7v2h3v2H20v-2h2z"/><rect y="24" width="40" height="6" fill="#9bd673"/>';
+ return `<svg viewBox="0 0 40 30" preserveAspectRatio="none" shape-rendering="crispEdges">${c}<path d="M20 0v30M0 15h40" stroke="#5a3d2b" stroke-width="1.2"/></svg>`}
+function itemIcon(i){if(i.cat==='med'||i.cat==='food'||i.cat==='furn'||i.cat==='wallitem')return px(SP[i.id]);if(i.cat==='acc')return px(ACC[i.id]);if(i.cat==='view')return `<span class="sw">${viewSvg(i.id)}</span>`;return `<span class="sw" style="${SKIN[i.id]}"></span>`}
+function petName(){return S.pet.name||PETS[S.pet.id]?.name||'夥伴'}
+function petArtOf(p){const sk=p.st&&p.st.sick?" sick":"",a=p.acc&&ACC[p.acc]?`<div class="acc ${p.acc}">${px(ACC[p.acc])}</div>`:'';return `<div class="pw${sk}">${p.img?`<img src="${esc(p.img)}" alt="">`:px(PETS[p.id].px)}${a}</div>`}
+const petArt=()=>petArtOf(S.pet);
+const PST={f:4,h:3,sick:12};
+function petTick(){const now=Date.now(),p=S.pet;if(!p.st){p.st={f:80,h:80,t:now,z:null,sick:false};return}const st=p.st,hrs=(now-st.t)/36e5;if(hrs<=0)return;const f0=st.f,h0=st.h;st.f=Math.max(0,f0-PST.f*hrs);st.h=Math.max(0,h0-PST.h*hrs);
+ if(!st.z&&st.f===0&&st.h===0)st.z=st.t+Math.max(f0/PST.f,h0/PST.h)*36e5;if(st.z&&(st.f>0||st.h>0))st.z=null;if(st.z&&now-st.z>=PST.sick*36e5)st.sick=true;st.t=now}
+function care(f,h){petTick();const st=S.pet.st;st.f=Math.min(100,st.f+f);st.h=Math.min(100,st.h+h);if(st.f>0||st.h>0)st.z=null}
+function petStatus(){petTick();const st=S.pet.st,b=(n,v,c)=>`<div class="pst"><span>${n}</span><div class="bar"><i style="width:${Math.round(v)}%;background:${c}"></i></div><b class="px">${Math.round(v)}</b></div>`;return `<div class="pstat">${st.sick?'<div class="sickb">生病了！到背包餵「感冒藥」（商店的藥品可以買）</div>':''}${b('飽足',st.f,'repeating-linear-gradient(90deg,#f5c443 0 10px,#ffd86b 10px 20px)')}${b('開心',st.h,'repeating-linear-gradient(90deg,#ff8fab 0 10px,#ffa9c0 10px 20px)')}</div>`}
+function idleSay(){petTick();const st=S.pet.st;if(st.sick)return pick(['好難受…需要吃藥','頭暈暈的…','咳咳…想吃感冒藥']);if(st.f<25)return pick(['肚子餓了…想吃東西','咕嚕咕嚕，肚子在叫']);if(st.h<25)return pick(['有點無聊…陪我玩嘛','摸摸我好不好']);const d=today();if(mode(d)==='rest')return pick(REST);const s=stats(d);if(s.req&&s.reqDone===s.req)return '今天的必做都完成了！好好休息吧';return pick(CHEER)}
+/* ---------- 立體房間 ---------- */
+const N=6,TW=16,TH=8,WH=100,CX=118,OY=112;
+const P=(x,y,z=0)=>[CX+(x-y)*TW,OY+(x+y)*TH-z];
+const pts=a=>a.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
+const poly=(a,f,ex='')=>`<polygon points="${pts(a)}" fill="${f}" stroke="#5a3d2b" stroke-width=".6" stroke-linejoin="round" ${ex}/>`;
+const C={wood:['#e7b981','#cf9a5e','#b98349'],pink:['#ffc2d1','#ff9fb2','#f07f99'],white:['#fffdf6','#f1e6d6','#e2d3bf'],green:['#9be07a','#7cc96b','#62ad52'],pot:['#c98a58','#b3713f','#965c30'],yel:['#ffe596','#f5c443','#dca92a'],blue:['#cdeafc','#a9dcf7','#7cc4ef'],lav:['#e6dafc','#c9a6f2','#b08ae0'],red:['#ff9fb2','#ff6f8a','#e85a76']};
+function box(x,y,w,d,z,h,c){const t=z+h;return poly([P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,t),P(x,y+d,t)],c[1])+poly([P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,t),P(x+w,y,t)],c[2])+poly([P(x,y,t),P(x+w,y,t),P(x+w,y+d,t),P(x,y+d,t)],c[0])}
+const pxr=rows=>rows.map((row,y)=>[...row].map((c,x)=>PAL[c]?`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${PAL[c]}"/>`:'').join('')).join('');
+function spr(rows,x,y,z,w){const [sx,sy]=P(x,y,z),cols=Math.max(...rows.map(r=>r.length)),h=w*rows.length/cols;return px(rows).replace('<svg ',`<svg x="${(sx-w/2).toFixed(1)}" y="${(sy-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" `)}
+const FURN3D={
+ bed:(i,j)=>box(i+.1,j+.02,.8,.1,0,22,C.wood)+box(i+.1,j+.12,.8,.84,0,8,C.wood)+box(i+.14,j+.14,.72,.8,8,5,C.white)+box(i+.24,j+.17,.52,.2,13,4,C.white)+box(i+.14,j+.42,.72,.52,13,2,C.pink),
+ desk:(i,j)=>[[.12,.12],[.8,.12],[.12,.8],[.8,.8]].map(([a,b])=>box(i+a,j+b,.08,.08,0,18,C.wood)).join('')+box(i+.08,j+.08,.84,.84,18,4,C.wood)+box(i+.25,j+.3,.3,.22,22,3,C.red)+box(i+.6,j+.25,.2,.25,22,6,C.blue),
+ lamp:(i,j)=>box(i+.36,j+.36,.28,.28,0,3,C.pot)+box(i+.47,j+.47,.06,.06,3,18,C.white)+box(i+.3,j+.3,.4,.4,21,10,C.yel),
+ plant:(i,j)=>box(i+.3,j+.3,.4,.4,0,10,C.pot)+box(i+.22,j+.22,.56,.56,10,10,C.green)+box(i+.34,j+.34,.32,.32,20,7,C.green),
+ rug:(i,j)=>{const r=(n,f)=>poly([P(i+n,j+n,.3),P(i+1-n,j+n,.3),P(i+1-n,j+1-n,.3),P(i+n,j+1-n,.3)],f);return r(.04,'#ff9fb2')+r(.16,'#fffdf6')+r(.3,'#ffc2d1')},
+ shelf:(i,j)=>{let o=box(i+.08,j+.1,.84,.55,0,42,C.wood);const cs=[C.red,C.blue,C.yel,C.green,C.lav];[4,18,30].forEach((z,r)=>{for(let k=0;k<5;k++)o+=box(i+.14+k*.15,j+.6,.12,.1,z,9-(k%2)*2,cs[(k+r)%5])});return o},
+ bear:(i,j)=>spr(SP.bear,i+.5,j+.5,0,18),
+ tree:(i,j)=>box(i+.35,j+.35,.3,.3,0,6,C.red)+spr(SP.tree,i+.5,j+.5,6,28)
+};
+const WP={cream:['#fff3dc','<rect width="8" height="1" fill="#f2dcb6"/><rect width="1" height="8" fill="#f2dcb6"/>'],dots:['#ffd9e3','<rect x="3" y="3" width="2" height="2" fill="#fff"/>'],mint:['#e9f8eb','<rect width="4" height="8" fill="#d4f0d8"/>'],pudw:['#fff3c4','<rect width="4" height="4" fill="#ffe58a"/><rect x="4" y="4" width="4" height="4" fill="#ffe58a"/>'],nightw:['#3a3f7a','<rect x="2" y="2" width="1" height="1" fill="#fff6c9"/><rect x="6" y="5" width="1" height="1" fill="#fff"/>']};
+const FL={wood:['#dcaa70','#d09a5c'],grass:['#9bd673','#8dcc64'],pinkc:['#fffdf6','#ffc2d1'],tile:['#fffdf6','#cdeafc']};
+const WR=[0,1,4,5];
+function petG(p,x,y){const w=34,[sx,sy]=P(x,y,0);let o;
+ if(p.img){o=`<image href="${esc(p.img)}" x="${sx-w/2}" y="${sy-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/>`;}
+ else{const rows=PETS[p.id].px,h=w*rows.length/14;o=px(rows).replace('<svg ',`<svg x="${(sx-w/2).toFixed(1)}" y="${(sy-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" `);
+  if(p.acc&&ACC[p.acc]){const A=ACC[p.acc],cols=Math.max(...A.map(r=>r.length)),[fw,cx,ty]=p.acc==='flower'?[.3,.72,-.12]:p.acc==='bow'?[.4,.26,-.1]:[.46,.5,-.26],aw=w*fw,ah=aw*A.length/cols;o+=px(A).replace('<svg ',`<svg x="${(sx-w/2+w*cx-aw/2).toFixed(1)}" y="${(sy-h+h*ty).toFixed(1)}" width="${aw.toFixed(1)}" height="${ah.toFixed(1)}" `)}}
+ return `<ellipse cx="${sx}" cy="${sy}" rx="13" ry="4" fill="rgba(90,61,43,.18)"/><g class="bob${p.st&&p.st.sick?" sick":""}">${o}</g>`}
+function petSpots(r,n){const busy=k=>r.items[k]&&r.items[k]!=='rug';return [[3,4],[4,3],[2,4],[4,2],[3,3],[1,4],[4,1],[5,5],[2,2],[5,3]].filter(([x,y])=>!busy(`f-${x}-${y}`)).slice(0,n)}
+let isoN=0;
+function isoRoom(r,pets,deco){const id='iso'+(++isoN),wp=WP[r.wall]||WP.cream,fl=FL[r.floor]||FL.wood;let o='';
+ const pat=(n,sk)=>`<pattern id="${id}${n}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(${sk})"><rect width="8" height="8" fill="${wp[0]}"/>${wp[1]}</pattern>`;
+ o+=`<defs>${pat('l',-26.565)}${pat('r',26.565)}</defs>`;
+ o+=poly([P(-.25,N,0),P(N,N,0),P(N,N,-9),P(-.25,N,-9)],'#cf9a5e')+poly([P(N,-.25,0),P(N,N,0),P(N,N,-9),P(N,-.25,-9)],'#b98349');
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++)o+=`<polygon points="${pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)])}" fill="${r.floor==='wood'?fl[i%2]:fl[(i+j)%2]}" stroke="rgba(90,61,43,.2)" stroke-width=".5"/>`;
+ o+=poly([P(-.25,N,0),P(0,N,0),P(0,N,WH),P(-.25,N,WH)],'#e2c7a8')+poly([P(N,-.25,0),P(N,0,0),P(N,0,WH),P(N,-.25,WH)],'#cfae8a');
+ o+=poly([P(0,0),P(0,N),P(0,N,WH),P(0,0,WH)],`url(#${id}l)`)+poly([P(0,0),P(N,0),P(N,0,WH),P(0,0,WH)],`url(#${id}r)`)+poly([P(0,0),P(N,0),P(N,0,WH),P(0,0,WH)],'rgba(90,61,43,.08)');
+ o+=poly([P(0,0),P(0,N),P(0,N,5),P(0,0,5)],'#fffdf6')+poly([P(0,0),P(N,0),P(N,0,5),P(0,0,5)],'#f1e6d6');
+ o+=poly([P(-.25,-.25,WH),P(-.25,N,WH),P(0,N,WH),P(0,0,WH),P(N,0,WH),P(N,-.25,WH)],'#fff8ea');
+ {const fr=1.8,s=TW*fr/40,d=s*1.8,[e,f]=P(3-fr/2,0,58+15*d);o+=`<g transform="matrix(${s} ${s/2} 0 ${d} ${e.toFixed(1)} ${f.toFixed(1)})">${viewSvg(r.view).replace('<svg ','<svg width="40" height="30" ')}<rect x="-1" y="-1" width="42" height="32" fill="none" stroke="#5a3d2b" stroke-width="2"/><rect x="-3" y="31" width="46" height="3" fill="#fffdf6" stroke="#5a3d2b" stroke-width="1"/></g>`}
+ Object.entries(r.items).forEach(([k,iid])=>{const m=k.match(/^w([lr])-(\d)$/);if(!m||!SP[iid])return;const rows=SP[iid],cols=Math.max(...rows.map(x=>x.length)),fr=.9,s=TW*fr/cols,d=s*1.25,zt=(iid==='garland'?84:56)+rows.length*d/2,kk=+m[2],[e,f]=m[1]==='l'?P(0,kk+.5+fr/2,zt):P(kk+.5-fr/2,0,zt);o+=`<g transform="matrix(${s} ${m[1]==='l'?-s/2:s/2} 0 ${d} ${e.toFixed(1)} ${f.toFixed(1)})">${pxr(rows)}</g>`});
+ const objs=[];Object.entries(r.items).forEach(([k,iid])=>{const m=k.match(/^f-(\d)-(\d)$/);if(m&&FURN3D[iid])objs.push({d:+m[1]+ +m[2]-(iid==='rug'?20:0),s:FURN3D[iid](+m[1],+m[2])})});
+ petSpots(r,pets.length).forEach(([x,y],n)=>objs.push({d:x+y+.5,s:petG(pets[n],x+.5,y+.5)}));
+ objs.sort((a,b)=>a.d-b.d).forEach(x=>o+=x.s);
+ if(deco){const hit=(a,k,lab)=>`<polygon class="hit ${r.items[k]?'busy':''}" data-act="slot" data-k="${k}" points="${pts(a)}" role="button" aria-label="${lab}"/>`;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)o+=hit([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],`f-${i}-${j}`,`地板 ${i+1}-${j+1}`);
+  for(let k=0;k<N;k++)o+=hit([P(0,k+.12,22),P(0,k+.88,22),P(0,k+.88,92),P(0,k+.12,92)],`wl-${k}`,`左牆 ${k+1}`);
+  WR.forEach(k=>o+=hit([P(k+.12,0,22),P(k+.88,0,22),P(k+.88,0,92),P(k+.12,0,92)],`wr-${k}`,`右牆 ${k+1}`))}
+ return `<svg class="iso" viewBox="6 0 224 224" shape-rendering="crispEdges">${o}</svg>`}
+function demoFriend(code){const r=a=>a[Math.floor(Math.random()*a.length)],furn=ITEMS.filter(i=>i.cat==='furn').map(i=>i.id),wi=ITEMS.filter(i=>i.cat==='wallitem').map(i=>i.id),items={};for(let n=0;n<4;n++)items[`f-${Math.floor(Math.random()*6)}-${Math.floor(Math.random()*3)}`]=r(furn);items['wl-'+r([1,3])]=r(wi);items['wr-'+r([0,4])]=r(wi);const req=3+Math.floor(Math.random()*3);
+ return {code,demo:true,name:r(['小芋圓','阿布','Momo','湯圓','Kiki','小麥']),pet:{id:r(Object.keys(PETS)),acc:r([null,'bow','hat','flower']),img:null},room:{wall:r(['cream','dots','mint','pudw','nightw']),floor:r(['wood','grass','pinkc','tile']),view:r(['sky','night','snow','sakura']),items},prog:{req,done:Math.floor(Math.random()*(req+1))},got:0}}
+
+/* ---------- 今日 ---------- */
+const CARDS={
+ hello:{t:'日期與模式',f(){const d=new Date();return `<div class="card hello"><div class="muted" style="color:var(--ink)">${esc(S.nick)}，${d.getHours()<11?'早安':d.getHours()<18?'午安':'晚安'}～</div><div class="d">${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</div><div class="modes">${Object.entries(MODES).map(([k,v])=>`<button data-act="mode" data-m="${k}" class="${mode(today())===k?'on':''}">${v}模式</button>`).join('')}</div></div>`}},
+ cls:{t:'今日課程',f(){const d=today(),cs=classesOn(d),off=!cs.length&&normalCls(d).length;return `<div class="card"><h2>今日課程<span class="r"><button class="sm" data-act="clsSet">課表設定</button></span></h2>${cs.length?`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${off?'今天停課，好好休息～':'今天沒有課'}</p>`}</div>`}},
+ count:{t:'期末考倒數',f(){const t=today(),up=exams().filter(e=>e.date>=t);if(!up.length)return `<div class="card cd"><h2>期末考倒數</h2><p class="muted">還沒有設定考試，可在設定或行事曆新增。</p></div>`;const n=up[0],dd=Math.round((parse(n.date)-parse(t))/864e5);return `<div class="card cd"><h2>下一場期末考<span class="r">${esc(n.name)}・${n.date.slice(5).replace('-','/')} ${n.time}</span></h2><div class="row"><span class="n">${dd||'TODAY'}</span><b>${dd?'天':'就是今天，加油！'}</b></div><ul>${up.slice(1,4).map(e=>`<li><span>${esc(e.name)}</span><span>${e.date.slice(5).replace('-','/')}・剩 ${Math.round((parse(e.date)-parse(t))/864e5)} 天</span></li>`).join('')}</ul></div>`}},
+ prog:{t:'當日進度',f(){const d=today(),s=stats(d),cur=dayT(d).find(x=>!x.done&&!x.skip&&(x.req||mode(d)!=='easy'));const pct=s.req?Math.round(s.reqDone/s.req*100):0;return `<div class="card prog"><h2>當日進度<span class="big">${s.reqDone} / ${s.req}</span></h2><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>必做完成 ${pct}%・選做 ${s.optDone}/${s.opt}</span></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">目前任務・${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:`<div class="now">今天的任務都處理完了，辛苦了！</div>`}</div>`}},
+ water:{t:'喝水',f(){const d=today(),g=S.water.goal,n=Math.min(S.water.log[d]||0,g);return `<div class="card wcard"><h2>喝水<span class="r px" style="font-size:22px">${n}/${g}</span></h2><div class="cups">${Array.from({length:g},(_,i)=>px(i<n?CUP1:CUP0)).join('')}</div>${n<g?`<button class="btn bl" style="width:100%" data-act="drink">喝下第 ${n+1} 杯</button>`:`<p class="wdone">今天的水喝夠了！+${S.water.got[d]||0} ★</p>`}${n?'<button class="sm" data-act="undrink" style="margin-top:8px">少記一杯</button>':''}</div>`}},
+ tasks:{t:'今日任務清單',f(){const d=today(),m=mode(d);let ts=dayT(d);const hid=m==='easy'?ts.filter(t=>!t.req&&!t.done).length:0;if(m==='easy')ts=ts.filter(t=>t.req||t.done);return `<div class="card"><h2>今日任務<span class="r"><button class="btn" style="min-height:36px;padding:4px 12px" data-act="addTask" data-date="${d}">＋ 新增</button></span></h2>${m==='rest'?`<div class="restnote">休息模式：今天不計入完成率，想讀一點也可以照常打卡。</div>`:''}${m==='easy'&&hid?`<div class="restnote" style="background:var(--lav);border-color:var(--lav2)">輕鬆模式：已收起 ${hid} 項選做任務。</div>`:''}<ul class="tasks">${waterRow(d)}${ts.map(t=>taskRow(t,d)).join('')}</ul>${ts.length?'':'<p class="muted" style="margin:8px 0 0">今天還沒有學習任務</p>'}</div>`}},
+ leis:{t:'休閒時光',f(){return `<div class="card leis"><h2>休閒時光</h2><p style="margin:0 90px 6px 0">${S.leisure.start}–${S.leisure.end}<br>${esc(S.leisure.note)}</p><button class="btn" style="min-height:36px;padding:4px 12px;background:#fff" data-act="leisure">設定休閒時間</button><div class="leis-pet pet">${petArt()}</div></div>`}},
+ pet:{t:'寵物陪伴',f(){return `<div class="card"><h2>${esc(petName())} 陪你讀書</h2><div class="minipet"><div class="pw-wrap" style="width:90px">${petArt()}</div><div class="bub">${esc(petSay||idleSay())}</div></div>${petStatus()}</div>`}}
+};
+const CUP0=["kkkkkk","kwwwwk","kwwwwk","kwwwwk","kwwwwk","kwwwwk",".kwwk.",".kkkk."],CUP1=["kkkkkk","kwwwwk","kcccck","kcccck","kcccck","kcccck",".kcck.",".kkkk."];
+function waterRow(d){const g=S.water.goal,n=Math.min(S.water.log[d]||0,g);return `<li class="task water">${n<g?`<button class="chk" data-act="drink" aria-label="喝下第 ${n+1} 杯"></button>`:`<span class="chk" style="background:var(--blue);border-color:var(--blue2)">${ICON.check}</span>`}<div class="tm"><b>${n}/${g}</b><small>杯</small></div><div><div class="ttl">${n<g?`喝水・第 ${n+1} 杯`:'今天的水喝夠了！'}</div><div class="tags"><span class="chip" style="--c:var(--blue)">喝水</span><span class="chip opt">喝滿 +${S.cfg.waterStar} ★</span></div></div><div class="ctl">${n?'<button class="sm" data-act="undrink">少記一杯</button>':''}</div></li>`}
+function taskRow(t,d){const s=subj(t.subj);const cls=['task',t.done&&'done',t.skip&&'skip',t.run&&'run'].filter(Boolean).join(' ');
+ return `<li class="${cls}" data-id="${t.id}" data-date="${d}"><button class="chk" data-act="done" aria-label="${t.done?'取消完成':'完成打卡'}">${t.done?ICON.check:''}</button><div class="tm"><b>${t.start}</b><small>${t.end}</small></div><div><div class="ttl">${esc(t.title)}</div><div class="tags"><span class="chip" style="--c:${scol(s)}">${esc(s?.name||'未分類')}</span><span class="chip ty">${esc(t.type)}</span>${t.req?'':'<span class="chip opt">選做</span>'}</div></div><div class="ctl">${!t.req&&!t.done?`<button class="sm" data-act="skip">${t.skip?'取消跳過':'跳過'}</button>`:''}</div></li>`}
+const DEFW={d:{hello:2,cls:2,count:2,prog:2,water:2,tasks:4,leis:2,pet:2},m:{}};
+const wrapCi=h=>{const i=h.indexOf('>')+1;return h.slice(0,i)+'<div class="ci">'+h.slice(i,-6)+'</div></div>'};
+const homeCols=()=>matchMedia('(min-width:900px)').matches?4:2;
+function fitAuto(){document.querySelectorAll('#home .slot').forEach(x=>{const c=x.querySelector('.card'),ci=c.querySelector('.ci');if(!ci)return;const base=Math.max(.7,Math.min(1,x.clientWidth/330));
+ if(!x.classList.contains('fix')){ci.style.zoom=base;x.style.gridRow=`span ${Math.max(2,Math.ceil((c.offsetHeight+17)/32))}`;return}
+ const fits=z=>{ci.style.zoom=z;return c.scrollHeight<=c.clientHeight+1&&c.scrollWidth<=c.clientWidth+1};let lo=.6,hi=Math.min(1.4,base*1.4);if(fits(hi))return;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}fits(lo)})}
+function renderToday(){
+ const h=S.home,C=homeCols(),Lk=C>=4?'d':'m',sz=(h.sz||(h.sz={d:{},m:{}}))[Lk];
+ $('#home').innerHTML=h.order.filter(k=>!h.hidden.includes(k)&&CARDS[k]).map(k=>{const z=sz[k]||{w:(DEFW[Lk][k]||C),h:0},w=Math.min(C,z.w);return `<div class="slot ${z.h?'fix':''}" data-k="${k}" style="grid-column:span ${w};${z.h?`grid-row:span ${z.h}`:''}"><span class="rh ktl" data-c="tl"></span><span class="rh ktr" data-c="tr"></span><span class="rh kbl" data-c="bl"></span><span class="rh kbr" data-c="br"></span><div class="cardtools"><button data-act="hHide">隱藏</button>${z.h?'<button data-act="hAuto">自動高度</button>':''}</div>${wrapCi(CARDS[k].f())}</div>`}).join('');
+ fitAuto();
+ $('#v-today').classList.toggle('edit',editHome);$('#editBtn').textContent=editHome?'完成調整':'調整首頁格子';$('#homeHint').textContent=editHome?'拖曳卡片換位置，拉四個角的圓點調整大小，點空白處完成':'長按卡片可以移動、調整大小';
+ $('#hiddenbar').innerHTML=h.hidden.length?`<span class="muted">已隱藏：</span>`+h.hidden.map(k=>`<button class="btn" data-act="hShow" data-k="${k}">＋ ${CARDS[k].t}</button>`).join(''):'<span class="muted">隱藏的卡片會出現在這裡</span>';
+}
+
+/* ---------- 行事曆 ---------- */
+function renderCal(){
+ const d=parse(sel);
+ $('#calTabs').innerHTML=[['month','月曆'],['week','週檢視'],['tl','時間軸']].map(([k,v])=>`<button class="tab ${calMode===k?'on':''}" data-act="calMode" data-m="${k}">${v}</button>`).join('')+`<button class="tab" data-act="calToday">今天</button>`;
+ let lbl='',b='';
+ if(calMode==='month'){
+  lbl=`${d.getFullYear()} 年 ${d.getMonth()+1} 月`;
+  const f=new Date(d.getFullYear(),d.getMonth(),1);const off=(f.getDay()+6)%7;const st=new Date(f);st.setDate(1-off);
+  b='<div class="calgrid">'+'一二三四五六日'.split('').map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const x=new Date(st);x.setDate(st.getDate()+i);const k=ds(x),ex=examOn(k),n=dayT(k).length;
+   b+=`<button class="day ${x.getMonth()!==d.getMonth()?'out':''} ${ex.length?'exam':''} ${k===sel?'sel':''} ${k===today()?'today':''}" data-act="pick" data-d="${k}"><span class="num">${x.getDate()}</span>${ex.length?`<span class="ex">${esc(ex[0].name)}</span>`:''}<span class="dots">${'<i class="c"></i>'.repeat(Math.min(classesOn(k).length,3))}${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}
+  b+='</div>';
+ }else if(calMode==='week'){
+  const off=(d.getDay()+6)%7,st=addD(sel,-off);lbl=`${dlabel(st)} – ${dlabel(addD(st,6))}`;
+  b='<div class="week">'+[0,1,2,3,4,5,6].map(i=>{const k=addD(st,i);return `<div class="wcol ${k===sel?'sel':''}" data-act="pick" data-d="${k}" role="button" tabindex="0"><h4>${dlabel(k)}</h4>${classesOn(k).map(c=>`<div class="wtask" style="background:${ccol(c)}">${c.start} ${esc(c.name)}${c.room?' '+esc(c.room):''}</div>`).join('')}${examOn(k).map(e=>`<div class="wtask ex">考試・${esc(e.name)} ${e.time}</div>`).join('')}${dayT(k).map(t=>`<div class="wtask ${t.req?'':'opt'}">${t.start} ${esc(t.title)}</div>`).join('')}</div>`}).join('')+'</div>';
+ }else{
+  lbl=`${d.getFullYear()} 年 ${dlabel(sel)}`;
+  const H0=7,H1=24,ph=46;b=`<div class="tl" style="height:${(H1-H0)*ph}px">`;
+  for(let h=H0;h<=H1;h++)b+=`<div class="hl" style="top:${(h-H0)*ph}px"></div><div class="h" style="top:${(h-H0)*ph}px">${pad(h)}:00</div>`;
+  const cls=classesOn(sel),lane=cls.length?'left:calc(50% + 4px);':'';
+  cls.forEach(c=>{const top=(mins(c.start)/60-H0)*ph,hh=(mins(c.end)-mins(c.start))/60*ph-3;b+=`<div class="blk" style="top:${top}px;height:${hh}px;right:calc(50% + 2px);background:${ccol(c)};border-color:rgba(90,61,43,.35)"><b>${c.start}</b> ${esc(c.name)}${c.room?`<br><small>${esc(c.room)}</small>`:''}</div>`});
+  const blk=(s,e,c,txt)=>{const top=(mins(s)/60-H0)*ph,hh=Math.max(22,(mins(e)-mins(s))/60*ph-3);return `<div class="blk ${c}" style="${lane}top:${top}px;height:${hh}px"><b>${s}</b> ${txt}</div>`};
+  examOn(sel).forEach(e=>{b+=`<div class="blk" style="top:${(mins(e.time)/60-H0)*ph}px;height:40px;background:var(--coral);border-color:#f07b70;color:#fff"><b>${e.time}</b> 考試・${esc(e.name)}</div>`});
+  dayT(sel).forEach(t=>b+=blk(t.start,t.end,(t.req?'':'opt ')+(t.done?'done':''),esc(t.title)));
+  b+=blk(S.leisure.start,S.leisure.end,'leis','休閒時光・'+esc(S.leisure.note))+'</div>';
+ }
+ $('#calLbl').textContent=lbl;$('#calBody').innerHTML=b;
+ const ts=dayT(sel);
+ $('#dayPanel').innerHTML=`<h2>${dlabel(sel)} 計畫<span class="r">${MODES[mode(sel)]}模式</span></h2>${(()=>{const cs=classesOn(sel),nc=normalCls(sel),off=S.term?.skip.includes(sel);if(!nc.length)return '';return `<div class="clsbox">${off?`<span>這天停課</span>`:`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`}<button class="sm" data-act="toggleOff">${off?'恢復上課':'這天停課'}</button></div>`})()}${examOn(sel).map(e=>`<div class="restnote" style="background:var(--coral);border-color:#f07b70;color:#fff;display:flex;justify-content:space-between;align-items:center"><span>考試・${esc(e.name)} ${e.time}</span><button class="x" style="color:#fff" data-act="delExam" data-id="${e.id}" aria-label="刪除考試">×</button></div>`).join('')}<ul class="plan">${ts.map((t,i)=>`<li data-id="${t.id}" data-date="${sel}"><div class="mv"><button data-act="up" aria-label="上移" ${i?'':'disabled'}>▲</button><button data-act="down" aria-label="下移" ${i<ts.length-1?'':'disabled'}>▼</button></div><div><div class="ttl" style="font-size:15px">${t.done?'✓ ':''}${esc(t.title)}</div><div class="muted">${t.start}–${t.end}・${esc(subj(t.subj)?.name||'未分類')}・${esc(t.type)}${t.req?'':'・選做'}</div></div><div class="acts"><button class="sm" data-act="editTask">修改</button><button class="sm" data-act="delTask">刪除</button></div></li>`).join('')||'<li class="muted">這天還沒有安排</li>'}</ul>
+ <div style="display:grid;gap:10px;margin-top:14px"><button class="btn pk" data-act="addTask" data-date="${sel}">＋ 新增學習任務</button><div class="row"><button class="btn" style="flex:1" data-act="clsSet">課表設定</button><button class="btn" style="flex:1" data-act="copyFrom">複製其他日期</button><button class="btn" style="flex:1" data-act="addExam">新增考試</button></div><div class="row"><button class="btn" style="flex:1" data-act="restore">恢復預設計畫</button><button class="btn" style="flex:1" data-act="saveTpl">存為預設計畫</button></div></div>`;
+}
+
+/* ---------- 學習中心 ---------- */
+function renderStudy(){
+ const groups=[...new Set(S.subjects.map(s=>s.group))];
+ $('#subjList').innerHTML=groups.map(g=>`<h3>${esc(g)}</h3><div class="row">${S.subjects.filter(s=>s.group===g).map(s=>`<button class="subj ${s.id===curSub?'on':''}" data-act="sub" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>`).join('')+`<div class="row" style="margin-top:14px"><button class="btn gn" data-act="addSub">＋ 新增科目</button></div>`;
+ const s=subj(curSub);if(!s){$('#subjDetail').innerHTML='';return}
+ const all=Object.values(S.tasks).flat().filter(t=>t.subj===s.id);const tm=all.reduce((a,t)=>a+el(t),0);
+ $('#subjDetail').innerHTML=`<div class="card"><h2>${esc(s.name)}<span class="r"><button class="sm" data-act="delSub">刪除科目</button></span></h2><div class="stat3"><div><b>${all.filter(t=>t.done).length}</b>完成任務</div><div><b>${all.length}</b>全部任務</div><div><b>${s.todos.filter(x=>!x.done).length}</b>待辦</div></div><label class="muted" for="snote">學習方法・筆記</label><textarea id="snote" data-act-in="note" placeholder="例如：讀書方法、重點、錯題整理">${esc(s.note)}</textarea><h2 style="margin-top:16px">待辦</h2><ul class="todo">${s.todos.map(x=>`<li class="${x.done?'d':''}" data-tid="${x.id}"><button class="chk" data-act="todo" aria-label="勾選">${x.done?ICON.check:''}</button><span>${esc(x.text)}</span><button class="x" data-act="delTodo" aria-label="刪除">×</button></li>`).join('')}</ul><form class="row" id="todoF"><input type="text" id="todoIn" placeholder="新增待辦…" style="flex:1"><button class="btn pk">新增</button></form></div>
+ <div class="card"><h2>學習紀錄</h2><form class="f" id="histF"><textarea id="histIn" placeholder="今天讀了什麼、錯在哪、下次注意…"></textarea><button class="btn pk">＋ 新增紀錄</button></form><h2 style="margin-top:16px">學習歷史</h2><ul class="hist">${s.hist.map(h=>`<li><b>${h.date}</b>${h.min?`・${h.min} 分鐘`:''}<br>${esc(h.text)}</li>`).join('')||'<li class="muted">還沒有紀錄</li>'}</ul></div>`;
+}
+
+/* ---------- 寵物 ---------- */
+let petTab='shop',shopCat='food',deco=false,decoPick=null,visiting=null,playing=false;
+const card=(i,extra)=>`<div class="itm2 ${extra||''}">${itemIcon(i)}<b>${i.name}</b>`;
+const PANELS={
+ shop(){return `<div class="tabs" style="margin-bottom:12px">${Object.entries(CATS).map(([k,v])=>`<button class="tab ${shopCat===k?'on':''}" data-act="shopCat" data-k="${k}">${v}</button>`).join('')}</div><div class="items">${ITEMS.filter(i=>i.cat===shopCat).map(i=>{const own=PERM.includes(i.cat)&&S.owned.includes(i.id);return card(i)+(own?'<small>已擁有</small>':`<button class="btn yl" data-act="buy" data-k="${i.id}">★ ${i.price}</button>`)+(PERM.includes(i.cat)?'':`<small>背包 ${S.inv[i.id]||0}</small>`)+'</div>'}).join('')}</div><p class="muted" style="margin:12px 0 0">每完成一項學習任務 +${S.cfg.taskStar} 顆星星，每天喝滿水 +${S.cfg.waterStar} 顆，星星可以在這裡買東西。</p>`},
+ bag(){const has=c=>ITEMS.filter(i=>i.cat===c&&(S.inv[i.id]||0)>0),own=c=>ITEMS.filter(i=>i.cat===c&&S.owned.includes(i.id));const placed=Object.keys(S.room.items).length;
+  const food=has('food').map(i=>card(i)+`<small>×${S.inv[i.id]}</small><button class="btn pk" data-act="feed" data-k="${i.id}">餵食</button></div>`).join('');
+  const furn=[...has('furn'),...has('wallitem')].map(i=>card(i)+`<small>×${S.inv[i.id]}</small></div>`).join('');
+  const skins=['wall','floor','view'].flatMap(c=>own(c)).map(i=>{const on=S.room[i.cat]===i.id;return card(i,on?'use':'')+`<small>${CATS[i.cat]}</small>${on?'<small>使用中</small>':`<button class="btn" data-act="use" data-k="${i.id}">套用</button>`}</div>`}).join('');
+  const acc=own('acc').map(i=>{const on=S.pet.acc===i.id;return card(i,on?'use':'')+`<button class="btn" data-act="use" data-k="${i.id}">${on?'取下':'配戴'}</button></div>`}).join('');
+  const med=has('med').map(i=>card(i)+`<small>×${S.inv[i.id]}</small><button class="btn bl" data-act="feed" data-k="${i.id}">餵藥</button></div>`).join('');
+  return `<h3 class="sec">藥品</h3><div class="items">${med||'<p class="muted">沒有藥，寵物生病時可以到商店買「感冒藥」</p>'}</div><h3 class="sec">食物背包</h3><div class="items">${food||'<p class="muted">沒有食物，去商店買一些吧</p>'}</div><h3 class="sec">家具・牆面裝飾<small class="muted">（房間裡已擺 ${placed} 件，進入房間按「佈置房間」擺放）</small></h3><div class="items">${furn||'<p class="muted">背包裡沒有家具</p>'}</div><h3 class="sec">壁紙・地板・窗景</h3><div class="items">${skins}</div><h3 class="sec">配件</h3><div class="items">${acc||'<p class="muted">還沒有配件</p>'}</div>`},
+ friends(){return `<div class="fcode"><div><small>我的好友代碼</small><b class="px">${S.me.code}</b></div><button class="btn" data-act="copyCode">複製代碼</button><button class="btn bl" data-act="copyLink">複製邀請連結</button></div>
+  <form class="row" id="addF" style="margin:14px 0 6px"><input type="text" id="addIn" maxlength="6" autocomplete="off" placeholder="輸入好友的 6 碼代碼" style="flex:1;text-transform:uppercase"><button class="btn pk">加好友</button></form>
+  ${user?'':`<p class="restnote">${sb?'登入帳號後才能加好友、拜訪好友房間。':'還沒設定雲端同步，好友功能無法使用。'}${sb?' <button class="sm" data-act="login">登入</button>':''}</p>`}
+  <ul class="flist">${FR.map(f=>`<li>${petArtOf(f.pet)}<div><b>${esc(f.name)}</b><div class="muted">今天必做 ${f.prog.done}/${f.prog.req}・你送過 ${f.got} 份禮物</div></div><button class="btn gn" data-act="visit" data-k="${f.code}">拜訪</button><button class="x" data-act="unfriend" data-k="${f.code}" aria-label="刪除好友">×</button></li>`).join('')||'<li class="muted">還沒有好友</li>'}</ul>`},
+ partner(){return `<div class="pets">${Object.entries(PETS).map(([k,p])=>`<button class="petc ${S.pet.id===k&&!S.pet.img?'on':''}" data-act="petSel" data-p="${k}">${px(p.px)}${p.name}</button>`).join('')}</div><div class="f" style="margin-top:14px"><label>夥伴暱稱<input type="text" id="petName" value="${esc(S.pet.name)}" placeholder="${esc(PETS[S.pet.id].name)}"></label><label>替換成自己的角色圖片<input type="file" id="petImg" accept="image/*"></label>${S.pet.img?'<button class="btn" data-act="petReset">恢復原本角色</button>':''}</div>`}
+};
+const curF=()=>FR.find(x=>x.code===visiting);
+function renderPet(){
+ let top;
+ top=`<div class="card"><h2>${esc(petName())} 的房間<span class="r">星星 <b class="px">${S.stars}</b></span></h2><div class="isowrap sm" data-act="enterRoom" role="button" tabindex="0" aria-label="進入房間">${isoRoom(S.room,[S.pet],false)}<div class="say">${esc(petSay||idleSay())}</div><div class="hearts"></div></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn yl" data-act="enterRoom">進入房間・佈置</button><button class="btn" data-act="pat">摸摸頭</button></div>${petStatus()}</div>`;
+ const tabs=[['shop','商店'],['bag','背包'],['friends','好友'],['partner','夥伴']];
+ $('#v-pet').innerHTML=top+`<div class="card" style="margin-top:20px"><div class="tabs" style="margin-bottom:14px">${tabs.map(([k,v])=>`<button class="tab ${petTab===k?'on':''}" data-act="petTab" data-t="${k}">${v}</button>`).join('')}</div>${PANELS[petTab]()}</div>`;
+}
+let decoCat='furn';
+function renderRoom(){const f=visiting&&curF(),r=f?f.room:S.room,pets=f?(playing?[f.pet,S.pet]:[f.pet]):[S.pet],say=petSay||(f?`歡迎來玩！我是${PETS[f.pet.id].name}`:idleSay());let dr='';
+ if(!f&&deco){const list=ITEMS.filter(i=>i.cat===decoCat&&(S.inv[i.id]||0)>0);dr=`<div class="card" style="margin-top:16px"><div class="tabs" style="margin-bottom:10px"><button class="tab ${decoCat==='furn'?'on':''}" data-act="decoCat" data-k="furn">地板家具</button><button class="tab ${decoCat==='wallitem'?'on':''}" data-act="decoCat" data-k="wallitem">牆面裝飾</button></div><p class="muted" style="margin:0 0 8px">${decoCat==='furn'?'選一件家具，再點地板上的虛線格子擺上去':'選一件裝飾，再點牆上的虛線框掛上去'}；點已經擺好的東西會收回背包。</p><div class="row">${list.map(i=>`<button class="itm ${decoPick===i.id?'on':''}" data-act="decoPick" data-k="${i.id}">${px(SP[i.id])}${i.name} ×${S.inv[i.id]}</button>`).join('')||'<span class="muted">背包裡沒有，先到商店買吧</span>'}</div></div>`}
+ $('#v-room').innerHTML=`<div class="roomtop"><button class="btn" data-act="roomBack">‹ 返回</button><h2>${esc(f?f.name:petName())} 的房間</h2>${f?'':`<span class="chip" style="--c:var(--yel)">★ ${S.stars}</span>`}</div><div class="isowrap">${isoRoom(r,pets,!f&&deco)}<div class="say">${esc(say)}</div><div class="hearts"></div></div>${f?'':`<div style="max-width:760px;margin:0 auto">${petStatus()}</div>`}${f?`<p class="muted" style="text-align:center;margin:10px 0 0">${esc(f.name)} 今天必做完成 ${f.prog.done}/${f.prog.req}</p>`:''}<div class="row" style="justify-content:center;margin-top:12px">${f?`<button class="btn pk" data-act="fGift">送禮物</button><button class="btn gn" data-act="fPlay">${playing?'再玩一次':'寵物一起玩'}</button>`:`<button class="btn ${deco?'gn':'yl'}" data-act="deco">${deco?'完成佈置':'佈置房間'}</button><button class="btn" data-act="pat">摸摸頭</button><button class="btn" data-act="goBag">換壁紙・地板・窗景</button>`}</div>${dr}`}
+function hearts(){const h=$('.view.on .hearts');if(!h)return;for(let i=0;i<6;i++){const e=document.createElement('i');e.style.left=(35+Math.random()*30)+'%';e.style.top=(50+Math.random()*20)+'%';e.style.animationDelay=i*0.12+'s';e.innerHTML=px(ACC.heart);h.appendChild(e);setTimeout(()=>e.remove(),2000)}}
+function react(){document.querySelectorAll('.view.on .iso').forEach(p=>{p.classList.add('hop');setTimeout(()=>p.classList.remove('hop'),1100)});hearts()}
+async function addFriend(code){code=(code||'').toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('代碼是 6 碼英文或數字');return}if(code===S.me.code){toast('這是你自己的代碼喔');return}
+ if(!sb){toast('還沒設定雲端同步，沒辦法加好友');return}if(!user){pendingAdd=code;authModal('登入後會自動加這位好友');return}
+ const {error}=await sb.rpc('add_friend',{p_code:code});if(error){toast(/NOT_FOUND/.test(error.message)?'找不到這個代碼':/SELF/.test(error.message)?'這是你自己的代碼喔':'加好友失敗，請確認網路');return}
+ await loadFriends();petTab='friends';view='pet';toast(`已加 ${FR.find(f=>f.code===code)?.name||'好友'} 為好友`);render()}
+
+/* ---------- 紀錄 ---------- */
+function renderLog(){
+ const days=[...new Set([...Object.keys(S.tasks).filter(d=>S.tasks[d].length),...Object.keys(S.water.log).filter(d=>S.water.log[d])])].filter(d=>d<=today()).sort().reverse();
+ let rq=0,rd=0,tm=0;days.forEach(d=>{if(mode(d)==='rest')return;const s=stats(d);rq+=s.req;rd+=s.reqDone});Object.values(S.tasks).flat().forEach(t=>tm+=el(t));
+ const done=Object.values(S.tasks).flat().filter(t=>t.done).length;
+ $('#v-log').innerHTML=`<div class="sum"><div class="card"><b>${S.earned}</b>累計獲得星星</div><div class="card"><b>${rq?Math.round(rd/rq*100):0}%</b>必做完成率</div><div class="card"><b>${days.filter(d=>dayT(d).some(t=>t.done)).length}</b>打卡天數</div><div class="card"><b>${done}</b>完成任務</div></div>
+ <div class="card"><h2>每日學習紀錄</h2><ul class="logl">${days.map(d=>{const s=stats(d),r=mode(d)==='rest';return `<li><div class="dt"><b>${d.slice(5).replace('-','/')}</b><small>星期${WD[parse(d).getDay()]}${mode(d)!=='normal'?`<span class="mtag">${MODES[mode(d)]}</span>`:''}</small></div><div><div class="bar"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div><div class="ln">必做 ${s.reqDone}/${s.req}・選做 ${s.optDone}/${s.opt}・喝水 ${Math.min(S.water.log[d]||0,S.water.goal)}/${S.water.goal}${s.optSkip?`（跳過 ${s.optSkip}）`:''}${r?'・休息日不計完成率':''}</div></div><div class="st">+${S.starLog[d]||0} ★</div></li>`}).join('')||'<li class="muted">還沒有紀錄</li>'}</ul></div>`;
+}
+
+/* ---------- mini 視窗 ---------- */
+function renderMini(el){el=el||$('#mini');const d=today(),s=stats(d),cur=dayT(d).find(x=>!x.done&&!x.skip),g=S.water.goal,wn=Math.min(S.water.log[d]||0,g);
+ el.innerHTML=`<div class="card prog"><div class="minipet"><div style="width:64px">${petArt()}</div><div style="flex:1"><b>${s.reqDone}/${s.req}</b> 必做完成<div class="bar" style="margin-top:4px"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div></div></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:'<p>今天都完成了！</p>'}<button class="btn bl" style="width:100%;margin-top:8px" data-act="drink" ${wn>=g?'disabled':''}>喝水 ${wn}/${g}${wn>=g?' 達標！':''}</button><button class="btn dash" style="margin-top:8px" data-act="exitMini">${pipWin&&el!==$('#mini')?'關閉小視窗':'回到完整版'}</button></div>`}
+
+/* ---------- render ---------- */
+function render(){
+ petTick();
+ $('#starN').textContent=S.stars;
+ document.body.classList.toggle('mini',location.hash==='#mini');
+ if(pipWin)try{renderMini(pipWin.document.getElementById('mini'))}catch(e){}
+ if(location.hash==='#mini'){renderMini();return}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(view==='room'?'pet':view)));
+ ({today:renderToday,cal:renderCal,study:renderStudy,pet:renderPet,log:renderLog,room:renderRoom})[view]();
+}
+const commit=()=>{save();render()};
+
+/* ---------- modal ---------- */
+function modal(html,onOk){$('#mbox').innerHTML=html;$('#modal').classList.add('on');const f=$('#mbox form');f&&f.addEventListener('submit',e=>{e.preventDefault();if(onOk(new FormData(f))!==false)closeM()});setTimeout(()=>$('#mbox input,#mbox select')?.focus(),30)}
+const closeM=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)closeM()});
+const subOpts=v=>'<option value="">未分類</option>'+S.subjects.map(s=>`<option value="${s.id}" ${s.id===v?'selected':''}>${esc(s.group)}・${esc(s.name)}</option>`).join('');
+function clsForm(c){c=c||{wd:1,start:'09:00',end:'10:50',name:'',room:'',color:'sky'};
+ modal(`<h2>${c.id?'修改':'新增'}課程</h2><form class="f"><label>課程名稱<input type="text" name="n" value="${esc(c.name)}" required></label><div class="two"><label>星期<select name="w">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}" ${c.wd===w?'selected':''}>星期${WDN[w]}</option>`).join('')}</select></label><label>教室<input type="text" name="r" value="${esc(c.room)}" placeholder="例如 MB109"></label></div><div class="two"><label>開始<input type="time" name="s" value="${c.start}" required></label><label>結束<input type="time" name="e" value="${c.end}" required></label></div><label>顏色<select name="c">${Object.entries(CCOL).map(([k,v])=>`<option value="${k}" ${c.color===k?'selected':''}>${v[0]}</option>`).join('')}</select></label><div class="row"><button type="button" class="btn" data-act="clsSet" style="flex:1">返回</button><button class="btn pk" style="flex:1">儲存</button></div></form>`,fd=>{const o={wd:+fd.get('w'),name:fd.get('n').trim(),room:fd.get('r').trim(),start:fd.get('s'),end:fd.get('e'),color:fd.get('c')};if(c.id)Object.assign(S.classes.find(x=>x.id===c.id),o);else S.classes.push({id:uid(),...o});commit();A.clsSet();return false})}
+function taskForm(date,t){t=t||{start:'09:00',end:'10:00',title:'',subj:S.subjects[0]?.id,type:S.types[0],req:true};
+ modal(`<h2>${t.id?'修改':'新增'}學習任務</h2><form class="f"><label>日期<input type="date" name="date" value="${date}" required></label><label>內容<input type="text" name="title" value="${esc(t.title)}" required placeholder="例如：會計 Ch4 練習題"></label><div class="two"><label>開始<input type="time" name="start" value="${t.start}" required></label><label>結束<input type="time" name="end" value="${t.end}" required></label></div><div class="two"><label>科目<select name="subj">${subOpts(t.subj)}</select></label><label>任務類型<input type="text" name="type" list="types" value="${esc(t.type)}"></label></div><datalist id="types">${S.types.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label class="ck"><input type="checkbox" name="opt" ${t.req?'':'checked'}>選做任務（可跳過，不計入必做完成率）</label><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">儲存</button></div></form>`,fd=>{
+  const o={title:fd.get('title').trim(),start:fd.get('start'),end:fd.get('end'),subj:fd.get('subj'),type:fd.get('type').trim()||'學習',req:!fd.get('opt')};const nd=fd.get('date');
+  if(o.type&&!S.types.includes(o.type))S.types.push(o.type);
+  if(t.id){const arr=dayT(date),i=arr.findIndex(x=>x.id===t.id);if(nd!==date){const [x]=arr.splice(i,1);dayT(nd).push(Object.assign(x,o))}else Object.assign(arr[i],o)}
+  else dayT(nd).push({id:uid(),...o,done:false,skip:false,el:0,run:null});
+  sel=nd;commit()})}
+
+/* ---------- actions ---------- */
+const find=(d,id)=>dayT(d).find(t=>t.id===id);
+const A={
+ drink(){const d=today(),g=S.water.goal,n=S.water.log[d]||0;if(n>=g)return;S.water.log[d]=n+1;care(0,4);if(n+1>=g&&!S.water.got[d]){const a=S.cfg.waterStar;S.water.got[d]=a;S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;toast(`喝水達標 ${g}/${g}，+${a} ★`)}else toast(`喝水 ${n+1}/${g}`);petSay=pick(['咕嚕咕嚕～補充水分！','喝水讓腦袋更清楚喔','好喝！再接再厲']);commit()},
+ undrink(){const d=today(),n=S.water.log[d]||0;if(!n)return;S.water.log[d]=n-1;const a=S.water.got[d];if(a&&n-1<S.water.goal){S.stars=Math.max(0,S.stars-a);S.earned=Math.max(0,S.earned-a);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-a);delete S.water.got[d]}toast(`已改成 ${n-1}/${S.water.goal}`);commit()},
+ done(id,d){const t=find(d,id);if(t.run){t.el+=Date.now()-t.run;t.run=null}
+  if(t.done){t.done=false;const a=t.got??5;S.stars=Math.max(0,S.stars-a);S.earned=Math.max(0,S.earned-a);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-a);toast('已取消打卡')}
+  else{const a=S.cfg.taskStar;t.done=true;t.skip=false;t.got=a;care(0,10);S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;petSay=pick(DONE);toast(`+${a} ★ 打卡成功`)}
+  commit()},
+ skip(id,d){const t=find(d,id);t.skip=!t.skip;if(t.run){t.el+=Date.now()-t.run;t.run=null}commit()},
+ mode(_,__,b){S.modes[today()]=b.dataset.m;petSay=b.dataset.m==='rest'?pick(REST):b.dataset.m==='easy'?'今天放輕鬆，必做完成就很棒了':pick(CHEER);commit()},
+ editHome(){editHome=!editHome;render()},
+ hAuto(_,__,b){const k=b.closest('.slot').dataset.k,z=S.home.sz[homeCols()>=4?'d':'m'][k];if(z)z.h=0;commit()},
+ hHide(_,__,b){S.home.hidden.push(b.closest('.slot').dataset.k);commit()},
+ hShow(_,__,b){S.home.hidden=S.home.hidden.filter(k=>k!==b.dataset.k);commit()},
+ leisure(){modal(`<h2>休閒時間</h2><form class="f"><div class="two"><label>開始<input type="time" name="s" value="${S.leisure.start}"></label><label>結束<input type="time" name="e" value="${S.leisure.end}"></label></div><label>想做什麼<input type="text" name="n" value="${esc(S.leisure.note)}"></label><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn gn" style="flex:1">儲存</button></div></form>`,fd=>{S.leisure={start:fd.get('s'),end:fd.get('e'),note:fd.get('n')};commit()})},
+ calMode(_,__,b){calMode=b.dataset.m;render()},
+ calToday(){sel=today();render()},
+ calPrev(){const d=parse(sel);if(calMode==='month'){d.setMonth(d.getMonth()-1,1)}else d.setDate(d.getDate()-(calMode==='week'?7:1));sel=ds(d);render()},
+ calNext(){const d=parse(sel);if(calMode==='month'){d.setMonth(d.getMonth()+1,1)}else d.setDate(d.getDate()+(calMode==='week'?7:1));sel=ds(d);render()},
+ pick(_,__,b){sel=b.dataset.d;render()},
+ addTask(_,__,b){taskForm(b.dataset.date||sel)},
+ editTask(id,d){taskForm(d,find(d,id))},
+ delTask(id,d){const t=find(d,id);modal(`<h2>刪除任務？</h2><p>「${esc(t.title)}」會從 ${dlabel(d)} 移除。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{S.tasks[d]=dayT(d).filter(x=>x.id!==id);commit()})},
+ up(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];commit()}},
+ down(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];commit()}},
+ toggleOff(){const k=S.term.skip;const i=k.indexOf(sel);if(i>=0)k.splice(i,1);else k.push(sel);commit()},
+ clsSet(){const t=S.term;modal(`<h2>課表設定</h2><form class="f"><div class="two"><label>學期開始<input type="date" name="s" value="${t.start}" required></label><label>學期結束<input type="date" name="e" value="${t.end}" required></label></div><button class="btn pk">儲存學期日期</button></form>
+  <h3 class="sec">每週課程</h3><ul class="todo">${[1,2,3,4,5,6,0].flatMap(w=>S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))).map(c=>`<li><span><i class="sw2" style="background:${ccol(c)}"></i>週${WDN[c.wd]} ${c.start}–${c.end}・${esc(c.name)}${c.room?'・'+esc(c.room):''}</span><button class="sm" data-act="editCls" data-k="${c.id}">修改</button><button class="x" data-act="delCls" data-k="${c.id}" aria-label="刪除">×</button></li>`).join('')||'<li class="muted">還沒有課程</li>'}</ul><button class="btn gn" data-act="addCls" style="width:100%">＋ 新增課程</button>
+  <h3 class="sec">停課日</h3><ul class="todo">${[...t.skip].sort().map(d=>`<li><span>${d}（${WDN[parse(d).getDay()]}）</span><button class="x" data-act="delSkip" data-k="${d}" aria-label="移除">×</button></li>`).join('')||'<li class="muted">沒有停課日</li>'}</ul><div class="row"><input type="date" id="skipIn" style="flex:1"><button class="btn" data-act="addSkip">新增停課日</button></div>
+  <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{if(fd.get('s')>fd.get('e')){toast('結束日要在開始日之後');return false}t.start=fd.get('s');t.end=fd.get('e');toast('學期日期已更新');commit()})},
+ addCls(){clsForm()},
+ editCls(_,__,b){clsForm(S.classes.find(c=>c.id===b.dataset.k))},
+ delCls(_,__,b){S.classes=S.classes.filter(c=>c.id!==b.dataset.k);save();render();A.clsSet()},
+ addSkip(){const v=$('#skipIn').value;if(!v)return;if(!S.term.skip.includes(v))S.term.skip.push(v);save();render();A.clsSet()},
+ delSkip(_,__,b){S.term.skip=S.term.skip.filter(d=>d!==b.dataset.k);save();render();A.clsSet()},
+ copyFrom(){modal(`<h2>複製其他日期的計畫</h2><form class="f"><label>從哪一天複製<input type="date" name="src" value="${addD(sel,-1)}" required></label><label class="ck"><input type="checkbox" name="rep">取代 ${dlabel(sel)} 現有計畫（不勾選則加在後面）</label><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">複製</button></div></form>`,fd=>{const src=dayT(fd.get('src'));if(!src.length){toast('那天沒有任務可以複製');return false}const cp=src.map(t=>({...t,id:uid(),done:false,skip:false,el:0,run:null}));S.tasks[sel]=fd.get('rep')?cp:[...dayT(sel),...cp];toast(`已複製 ${cp.length} 項任務`);commit()})},
+ restore(){modal(`<h2>恢復預設計畫？</h2><p>${dlabel(sel)} 的計畫會換成預設計畫（${S.tpl.length} 項），目前的打卡紀錄會清掉，已得到的星星不受影響。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">恢復</button></form>`,()=>{S.tasks[sel]=S.tpl.map(t=>({...t,id:uid(),done:false,skip:false,el:0,run:null}));toast('已恢復預設計畫');commit()})},
+ saveTpl(){S.tpl=dayT(sel).map(t=>({...t,done:false,skip:false,el:0,run:null}));toast(`已把 ${dlabel(sel)} 存為預設計畫`);save()},
+ addExam(){modal(`<h2>新增考試</h2><form class="f"><label>科目名稱<input type="text" name="n" required></label><div class="two"><label>日期<input type="date" name="d" value="${sel}" required></label><label>時間<input type="time" name="t" value="09:00"></label></div><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">新增</button></div></form>`,fd=>{S.exams.push({id:uid(),name:fd.get('n'),date:fd.get('d'),time:fd.get('t')});commit()})},
+ delExam(_,__,b){S.exams=S.exams.filter(e=>e.id!==b.dataset.id);commit()},
+ sub(_,__,b){curSub=b.dataset.id;render()},
+ addSub(){const gs=[...new Set(S.subjects.map(s=>s.group))];modal(`<h2>新增科目</h2><form class="f"><label>科目名稱<input type="text" name="n" required></label><label>分類<input type="text" name="g" list="grps" value="${esc(gs[0]||'')}" required></label><datalist id="grps">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn gn" style="flex:1">新增</button></div></form>`,fd=>{const s={id:uid(),name:fd.get('n'),group:fd.get('g'),note:'',todos:[],hist:[]};S.subjects.push(s);curSub=s.id;commit()})},
+ delSub(){const s=subj(curSub);modal(`<h2>刪除科目「${esc(s.name)}」？</h2><p>筆記、待辦和學習紀錄會一起刪除；行事曆上的任務會保留，改成「未分類」。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{S.subjects=S.subjects.filter(x=>x.id!==s.id);curSub=S.subjects[0]?.id;commit()})},
+ todo(_,__,b){const x=subj(curSub).todos.find(t=>t.id===b.closest('li').dataset.tid);x.done=!x.done;commit()},
+ delTodo(_,__,b){const s=subj(curSub);s.todos=s.todos.filter(t=>t.id!==b.closest('li').dataset.tid);commit()},
+ petTab(_,__,b){petTab=b.dataset.t;render()},
+ shopCat(_,__,b){shopCat=b.dataset.k;render()},
+ buy(_,__,b){const i=item(b.dataset.k);if(S.stars<i.price){toast(`還差 ${i.price-S.stars} 顆星星`);return}S.stars-=i.price;if(PERM.includes(i.cat))S.owned.push(i.id);else S.inv[i.id]=(S.inv[i.id]||0)+1;toast(`買了${i.name}！已放進背包`);commit()},
+ feed(_,__,b){const i=item(b.dataset.k);if(!(S.inv[i.id]>0))return;if(i.cat==='med'){petTick();const st=S.pet.st;if(!st.sick){toast('現在很健康，不用吃藥');return}S.inv[i.id]--;st.sick=false;st.z=null;st.f=Math.max(st.f,40);st.h=Math.max(st.h,40);petSay='吃了藥，好多了！謝謝你～';commit();react();return}care(i.fill||20,5);S.inv[i.id]--;visiting=null;petSay=pick(i.msg);commit();scrollTo({top:0,behavior:'smooth'});react()},
+ use(_,__,b){const i=item(b.dataset.k);if(i.cat==='acc')S.pet.acc=S.pet.acc===i.id?null:i.id;else S.room[i.cat]=i.id;commit()},
+ deco(){deco=!deco;decoPick=null;decoCat='furn';render()},
+ decoPick(_,__,b){decoPick=decoPick===b.dataset.k?null:b.dataset.k;render()},
+ slot(_,__,b){const k=b.dataset.k,cur=S.room.items[k],isW=k[0]==='w',pk=decoPick&&S.inv[decoPick]>0?decoPick:null;if(pk&&(item(pk).cat==='wallitem')!==isW){toast(isW?'牆上只能掛牆面裝飾':'地板只能放家具');return}if(!pk&&!cur){toast(isW?'先選下面的一件牆面裝飾':'先選下面的一件家具');return}if(cur){S.inv[cur]=(S.inv[cur]||0)+1;delete S.room.items[k]}if(pk){S.room.items[k]=pk;S.inv[pk]--;if(!S.inv[pk])decoPick=null}commit()},
+ decoCat(_,__,b){decoCat=b.dataset.k;decoPick=null;render()},
+ enterRoom(){view='room';visiting=null;playing=false;deco=false;petSay='';render();scrollTo(0,0)},
+ roomBack(){if(visiting)petTab='friends';view='pet';visiting=null;playing=false;deco=false;petSay='';render();scrollTo(0,0)},
+ goBag(){view='pet';petTab='bag';deco=false;render()},
+ pat(){petTick();const st=S.pet.st;if(!st.patT||Date.now()-st.patT>3e5){care(0,8);st.patT=Date.now();save()}petSay=st.sick?'謝謝你摸摸…但還是好難受':pick(PAT);render();react()},
+ async visit(_,__,b){visiting=b.dataset.k;const f=curF();if(f&&sb){const {data}=await sb.from('profiles').select('user_id,code,nick,pet,room,prog').eq('user_id',f.uid).maybeSingle();if(data)Object.assign(f,toF(data))}view='room';playing=false;deco=false;petSay='';render();scrollTo(0,0)},
+ fPlay(){care(0,15);save();playing=true;petSay=pick(PLAY);render();react()},
+ fGift(){const f=curF(),foods=ITEMS.filter(i=>i.cat==='food'&&S.inv[i.id]>0);modal(`<h2>送禮物給 ${esc(f.name)}</h2><p class="muted">從背包選食物，或直接送星星。</p><div class="items">${foods.map(i=>`<button class="itm2" data-act="giveItem" data-k="${i.id}">${px(SP[i.id])}<b>${i.name}</b><small>背包 ×${S.inv[i.id]}</small></button>`).join('')||'<p class="muted">背包沒有食物</p>'}</div><div class="row" style="margin-top:12px">${[5,10,20].map(n=>`<button class="btn yl" data-act="giveStar" data-k="${n}" ${S.stars<n?'disabled':''}>送 ${n} ★</button>`).join('')}</div><button class="btn dash" data-close style="margin-top:12px">關閉</button>`,()=>{})},
+ async giveItem(_,__,b){const f=curF(),i=item(b.dataset.k);if(!f||!(S.inv[i.id]>0))return;const {error}=await sb.from('gifts').insert({to_id:f.uid,kind:'item',item:i.id,amount:1});if(error){toast('送禮失敗，請確認網路');return}S.inv[i.id]--;S.giftSent=S.giftSent||{};S.giftSent[f.uid]=(S.giftSent[f.uid]||0)+1;f.got++;closeM();petSay=`哇，${i.name}！謝謝你～`;commit();react()},
+ async giveStar(_,__,b){const f=curF(),n=+b.dataset.k;if(!f||S.stars<n)return;const {error}=await sb.from('gifts').insert({to_id:f.uid,kind:'star',amount:n});if(error){toast('送禮失敗，請確認網路');return}S.stars-=n;S.giftSent=S.giftSent||{};S.giftSent[f.uid]=(S.giftSent[f.uid]||0)+1;f.got++;closeM();petSay=`收到 ${n} 顆星星，好開心！`;commit();react()},
+ unfriend(_,__,b){const f=FR.find(x=>x.code===b.dataset.k);modal(`<h2>刪除好友 ${esc(f.name)}？</h2><p>雙方的好友名單都會移除。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{sb.rpc('remove_friend',{p_fid:f.uid}).then(({error})=>{if(error){toast('刪除失敗');return}loadFriends().then(render)})})},
+ login(){authModal()},
+ async signUp(){const em=$('#authEm').value.trim(),pw=$('#authPw').value;if(!em||pw.length<6){toast('請填 Email 和至少 6 個字的密碼');return}const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error){authModal('註冊失敗：'+authErr(error.message));return}if(!data.session)modal(`<h2>確認信已寄出</h2><p>請到 ${esc(em)} 收信，點信裡的確認連結，再回到這裡登入。</p><button class="btn pk" data-act="login" style="width:100%">回到登入</button>`,()=>{})},
+ localOnly(){S.localOnly=1;save();closeM()},
+ async logout(){await sb.auth.signOut();S.localOnly=1;save();closeM();toast('已登出，資料保留在這台裝置')},
+ syncNow(){pushNow().then(pull);toast('同步中…')},
+ copyCode(){navigator.clipboard?.writeText(S.me.code).then(()=>toast('好友代碼已複製'),()=>toast('無法複製，請手動抄下代碼'))},
+ copyLink(){navigator.clipboard?.writeText(location.href.split('#')[0]+'#add-'+S.me.code).then(()=>toast('邀請連結已複製，傳給朋友吧'),()=>toast('無法複製'))},
+ petSel(_,__,b){S.pet.id=b.dataset.p;S.pet.img=null;S.pet.name='';petSay='請多指教！';commit()},
+ petReset(){S.pet.img=null;commit()},
+ exitMini(){location.hash='';},
+ settings(){modal(`<h2>設定</h2><form class="f"><label>暱稱<input type="text" name="nick" value="${esc(S.nick)}"></label><label>每完成一項任務給幾顆星星<input type="number" name="ts" min="0" max="100" value="${S.cfg.taskStar}"></label><div class="two"><label>每天喝水杯數<input type="number" name="wg" min="1" max="20" value="${S.water.goal}"></label><label>喝滿給幾顆星星<input type="number" name="ws" min="0" max="100" value="${S.cfg.waterStar}"></label></div><button class="btn pk">儲存</button></form>
+  <h2 style="margin-top:18px">考試日期</h2><ul class="todo">${exams().map(e=>`<li><span>${esc(e.name)}・${e.date} ${e.time}</span><button class="x" data-act="delExam" data-id="${e.id}" aria-label="刪除">×</button></li>`).join('')}</ul><button class="btn" data-act="addExam" style="width:100%">＋ 新增考試</button>
+  <h2 style="margin-top:18px">帳號與同步</h2>${!sb?'<p class="muted" style="margin-top:0">還沒設定雲端同步（config.js）。</p>':user?`<p class="muted" style="margin-top:0">已登入：${esc(user.email)}</p><div class="row"><button class="btn" data-act="syncNow" style="flex:1">立即同步</button><button class="btn" data-act="logout" style="flex:1">登出</button></div>`:'<p class="muted" style="margin-top:0">目前只存在這台裝置。</p><button class="btn pk" data-act="login" style="width:100%">登入或註冊</button>'}
+  <h2 style="margin-top:18px">迷你視窗</h2><p class="muted" style="margin-top:0">只顯示目前任務、喝水和進度的小視窗。電腦上用 Chrome 或 Edge 會浮在其他視窗上面。</p><button class="btn bl" data-act="mini" style="width:100%">開啟迷你視窗</button>
+  <h2 style="margin-top:18px">資料</h2><div class="row"><button class="btn" data-act="exportD" style="flex:1">複製備份資料</button><button class="btn" data-act="importD" style="flex:1">貼上還原</button></div><button class="btn" data-act="clearD" style="width:100%;margin-top:10px">清除所有資料、從空白開始</button>
+  <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{S.nick=fd.get('nick')||S.nick;const n=(k,a,b,dv)=>{const v=parseInt(fd.get(k),10);return isNaN(v)?dv:Math.max(a,Math.min(b,v))};S.cfg.taskStar=n('ts',0,100,5);S.cfg.waterStar=n('ws',0,100,5);S.water.goal=n('wg',1,20,3);toast('設定已儲存');commit()})},
+ async mini(){closeM();if('documentPictureInPicture' in window){try{const w=await documentPictureInPicture.requestWindow({width:340,height:330});document.querySelectorAll('style,link[rel=stylesheet]').forEach(n=>w.document.head.appendChild(n.cloneNode(true)));w.document.body.className='mini';w.document.body.style.padding='0';const m=w.document.createElement('div');m.id='mini';m.style.display='block';w.document.body.appendChild(m);pipWin=w;w.document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='exitMini'){w.close();return}const li=b.closest('[data-id]');A[b.dataset.act]?.(li?.dataset.id,li?.dataset.date||today(),b,e)});w.addEventListener('pagehide',()=>{pipWin=null});renderMini(m);return}catch(e){}}location.hash='mini'},
+ exportD(_,__,b){navigator.clipboard?.writeText(JSON.stringify(S)).then(()=>toast('備份資料已複製'),()=>toast('無法複製，請改用電腦瀏覽器'))},
+ importD(){modal(`<h2>貼上備份資料</h2><form class="f"><textarea name="j" required placeholder="把複製的備份資料貼在這裡"></textarea><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">還原</button></div></form>`,fd=>{try{const o=JSON.parse(fd.get('j'));if(!o.v)throw 0;S=o;toast('已還原');commit()}catch(e){toast('資料格式不對');return false}})},
+ clearD(){modal(`<h2>清除範例資料？</h2><p>會刪掉所有科目、考試、任務、紀錄、背包和房間佈置，星星歸零。暱稱、寵物和好友保留。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">清除</button></form>`,()=>{Object.assign(S,{subjects:[],tasks:{},tpl:[],exams:[],stars:0,earned:0,starLog:{},modes:{},inv:{},owned:['cream','wood','sky'],room:{wall:'cream',floor:'wood',view:'sky',items:{}}});S.pet.acc=null;curSub=null;commit()})}
+};
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;petSay='';render();scrollTo(0,0);return}
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const li=b.closest('[data-id]');const id=b.dataset.id&&!li?.contains(b)?b.dataset.id:li?.dataset.id;
+ A[b.dataset.act]?.(li?.dataset.id||b.dataset.id,li?.dataset.date||b.dataset.date||sel,b,e);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.wcol,.isowrap.sm')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='snote'){subj(curSub).note=e.target.value;save()}
+ if(e.target.id==='petName'){S.pet.name=e.target.value.trim();commit()}
+ if(e.target.id==='petImg'){const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,256/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.pet.img=c.toDataURL('image/png');URL.revokeObjectURL(im.src);petSay='換新造型了！';commit()};im.src=URL.createObjectURL(f)}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='addF'){e.preventDefault();addFriend($('#addIn').value.trim())}
+ if(e.target.id==='todoF'){e.preventDefault();const v=$('#todoIn').value.trim();if(v){subj(curSub).todos.push({id:uid(),text:v,done:false});commit()}}
+ if(e.target.id==='histF'){e.preventDefault();const v=$('#histIn').value.trim();if(v){subj(curSub).hist.unshift({date:today(),text:v,min:0});commit()}}
+});
+function checkAdd(){const m=location.hash.match(/^#add-([A-Z0-9]{6})$/);if(!m)return false;history.replaceState(null,'',location.pathname);view='pet';petTab='friends';if(user)addFriend(m[1]);else{pendingAdd=m[1];if(sb&&authDone===false)setTimeout(()=>{if(!user)authModal('登入後會自動加這位好友')},400)}render();return true}
+{const home=$('#home');let lp=null,drag=null,rs=null;
+ const startDrag=x=>{drag={s:x};x.classList.add('drag')};
+ home.addEventListener('pointerdown',e=>{if(e.button>0)return;const x=e.target.closest('.slot');
+  if(!x){if(editHome&&e.target===home){editHome=false;render()}return}
+  const hd=e.target.closest('.rh');
+  if(editHome&&hd){e.preventDefault();const C=homeCols(),colW=(home.getBoundingClientRect().width+16)/C,w0=Math.max(1,Math.round((x.offsetWidth+16)/colW)),h0=Math.max(2,Math.round((x.offsetHeight+12)/32));rs={s:x,c:hd.dataset.c,x0:e.clientX,y0:e.clientY,w0,h0,w:w0,h:h0,colW,C};x.classList.add('fix','drag');return}
+  if(e.target.closest('.cardtools'))return;
+  if(editHome){e.preventDefault();startDrag(x);return}
+  const k=x.dataset.k;lp={x0:e.clientX,y0:e.clientY,t:setTimeout(()=>{lp=null;editHome=true;render();navigator.vibrate?.(15);const n=home.querySelector(`.slot[data-k="${k}"]`);if(n)startDrag(n)},450)}});
+ addEventListener('pointermove',e=>{
+  if(lp&&Math.hypot(e.clientX-lp.x0,e.clientY-lp.y0)>8){clearTimeout(lp.t);lp=null}
+  if(drag){if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-110)scrollBy(0,14);const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#home .slot');if(t&&t!==drag.s){const sl=[...home.children];home.insertBefore(drag.s,sl.indexOf(drag.s)<sl.indexOf(t)?t.nextSibling:t)}}
+  if(rs){const r=rs,sx=r.c[1]==='l'?-1:1,sy=r.c[0]==='t'?-1:1;r.w=Math.max(1,Math.min(r.C,r.w0+sx*Math.round((e.clientX-r.x0)/r.colW)));r.h=Math.max(3,Math.min(40,r.h0+sy*Math.round((e.clientY-r.y0)/32)));r.s.style.gridColumn=`span ${r.w}`;r.s.style.gridRow=`span ${r.h}`}});
+ const end=()=>{if(lp){clearTimeout(lp.t);lp=null}
+  if(drag){drag.s.classList.remove('drag');S.home.order=[...[...home.querySelectorAll('.slot')].map(x=>x.dataset.k),...S.home.order.filter(k=>!home.querySelector(`.slot[data-k="${k}"]`))];drag=null;commit()}
+  if(rs){rs.s.classList.remove('drag');S.home.sz[rs.C>=4?'d':'m'][rs.s.dataset.k]={w:rs.w,h:rs.h};rs=null;commit()}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ document.addEventListener('touchmove',e=>{if(drag||rs)e.preventDefault()},{passive:false});
+ home.addEventListener('contextmenu',e=>e.preventDefault());
+ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view==='today'&&!drag&&!rs)render()},200)});
+}
+addEventListener('hashchange',()=>{if(!checkAdd())render()});
+checkAdd();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){toast('有新版本，重新打開 App 就會更新')}})})}).catch(()=>{})}
+render();
+}
+</script>
+</body>
+</html>
