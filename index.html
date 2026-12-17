@@ -452,7 +452,7 @@ migrate();
 const CFG=window.TAMA_CONFIG||{};
 let sb=null,user=null,pushT=null,FR=[],authDone=false,pendingAdd=null,pipWin=null;
 try{if(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey)}catch(e){sb=null}
-const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}syncPush()};
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}syncPush();pushWidget()};
 
 /* ---------- state helpers ---------- */
 /* ---------- 雲端同步 ---------- */
@@ -761,10 +761,21 @@ function renderMini(el){el=el||$('#mini');const d=today(),s=stats(d),cur=dayT(d)
  el.innerHTML=`<div class="card prog"><div class="minipet"><div style="width:64px">${petArt()}</div><div style="flex:1"><b>${s.reqDone}/${s.req}</b> 必做完成<div class="bar" style="margin-top:4px"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div></div></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:'<p>今天都完成了！</p>'}<button class="btn bl" style="width:100%;margin-top:8px" data-act="drink" ${wn>=g?'disabled':''}>喝水 ${wn}/${g}${wn>=g?' 達標！':''}</button><button class="btn dash" style="margin-top:8px" data-act="exitMini">${pipWin&&el!==$('#mini')?'關閉小視窗':'回到完整版'}</button></div>`}
 
 /* ---------- render ---------- */
-const APPVER='1.6';
+const APPVER='1.7';
 const QS=new URLSearchParams(location.search);let pendingAct=QS.get('act');{const g=QS.get('go');if(['today','cal','room'].includes(g))view=g}
 if(location.search)history.replaceState(null,'',location.pathname+location.hash);
-function runPending(){if(pendingAct==='drink'){pendingAct=null;view='today';A.drink()}}
+/* ---------- Android 桌面小工具 ---------- */
+var wT=null,actionsReady=false;
+function pushWidget(){if(!window.TamaAndroid)return;clearTimeout(wT);wT=setTimeout(()=>{try{petTick();const now=new Date(),d=today();
+ const o={date:d,label:`${now.getMonth()+1}/${now.getDate()} 星期${WD[now.getDay()]}`,hol:HOL[d]?HOL[d].name:'',stars:S.stars,water:{n:Math.min(S.water.log[d]||0,S.water.goal),g:S.water.goal},
+  tasks:dayT(d).filter(t=>!t.skip&&(t.req||mode(d)!=='easy'||t.done)).map(t=>({id:t.id,start:t.start,title:t.title,done:!!t.done,req:!!t.req})),
+  cls:classesOn(d).map(c=>({start:c.start,end:c.end,name:c.name,room:c.room||''})),
+  pet:{name:petName(),f:Math.round(S.pet.st.f),h:Math.round(S.pet.st.h),sick:!!S.pet.st.sick}};
+ window.TamaAndroid.updateWidget(JSON.stringify(o))}catch(e){}},300)}
+function applyWidgetActions(){if(!window.TamaAndroid)return;let q=[];try{q=JSON.parse(window.TamaAndroid.takeActions()||'[]')}catch(e){}
+ q.forEach(a=>{if(a.t==='drink'&&a.date===today())A.drink();else if(a.t==='toggle'&&a.date&&dayT(a.date).some(x=>x.id===a.id))A.done(a.id,a.date)})}
+window.tamaOnResume=()=>{if(actionsReady)applyWidgetActions();pushWidget()};
+function runPending(){actionsReady=true;applyWidgetActions();pushWidget();if(pendingAct==='drink'){pendingAct=null;view='today';A.drink()}}
 let lastView=null;const SPAN={};
 function render(){const y0=scrollY,same=lastView===view,mn=document.querySelector('main');lastView=view;if(same&&mn)mn.style.minHeight=mn.offsetHeight+'px';_render();if(same){if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(mn)mn.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)})}else if(mn)mn.style.minHeight=''}
 function _render(){

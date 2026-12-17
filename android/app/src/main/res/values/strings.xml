@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tama Study</string>
+    <string name="widget_name">Tama 今日</string>
+    <string name="widget_desc">今天的課、任務打卡、喝水和寵物狀態</string>
+</resources>

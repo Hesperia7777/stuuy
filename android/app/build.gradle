@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'tw.tama.study'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'tw.tama.study'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // 固定簽章：之後重新編譯的新版才能直接覆蓋安裝
+    signingConfigs {
+        fixed {
+            storeFile file('tama.keystore')
+            storePassword 'tamastudy'
+            keyAlias 'tama'
+            keyPassword 'tamastudy'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+        debug {
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
