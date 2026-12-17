@@ -163,6 +163,8 @@ main{max-width:1160px;margin:0 auto;padding:8px 16px 24px}
 .day.today .num{background:var(--yel);border-radius:6px;padding:0 5px;color:var(--ink)}
 .day .dots{display:flex;gap:3px}.day .dots i{width:6px;height:6px;border-radius:2px;background:var(--pink2)}
 .day.exam .dots i{background:#fff}
+.hol{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#ffe1e1;color:#d64545;border:1.5px solid #f3a5a5}.hol.work{background:var(--blue);color:#2f6f99;border-color:var(--blue2)}
+.day .ex.hl{color:#d64545;font-weight:700}.day .ex.hl.work{color:#2f6f99}.day.exam .ex.hl{color:#fff}
 .day .ex{font-size:11px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .calwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:860px){.calwrap{grid-template-columns:minmax(0,1fr)}}
@@ -203,7 +205,7 @@ main{max-width:1160px;margin:0 auto;padding:8px 16px 24px}
       <div class="calhead"><button class="sq" data-act="calPrev" aria-label="上一個">‹</button><div class="lbl" id="calLbl"></div><button class="sq" data-act="calNext" aria-label="下一個">›</button></div>
       <div class="tabs" id="calTabs"></div>
       <div id="calBody"></div>
-      <p class="legend">珊瑚紅為考試日・藍色小點為課程・粉色小點為學習任務・點日期查看當日計畫</p>
+      <p class="legend">珊瑚紅為考試日・紅字為國定假日、藍字為補班日・藍色小點為課程・粉色小點為學習任務・點日期查看當日計畫</p>
     </div>
     <div class="card" id="dayPanel"></div>
   </div>
@@ -497,7 +499,14 @@ const exams=()=>[...S.exams].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.
 const examOn=d=>S.exams.filter(e=>e.date===d);
 const CCOL={mint:['薄荷綠','#bff0e0'],sky:['天空藍','#cdeafc'],peri:['長春花藍','#d5dcff'],lav:['淡紫','#e6dafc'],purple:['粉紫','#f2d2fb'],pink:['草莓粉','#ffc2d1'],coral:['珊瑚紅','#ffc9c2'],yel:['布丁黃','#ffe596']};
 const WDN=['日','一','二','三','四','五','六'];
-const classesOn=d=>{const t=S.term;if(!t||d<t.start||d>t.end||t.skip.includes(d))return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))};
+const HOL={},holY=new Set();
+async function loadHol(y){const k='tsc-hol-'+y;let d=null;try{d=JSON.parse(localStorage.getItem(k))}catch(e){}
+ if(!d||Date.now()-d.t>7*864e5){try{const r=await fetch(`https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/${y}.json`);if(r.ok){const a=await r.json();d={t:Date.now(),a:a.map(x=>[x.date,x.isHoliday?1:0,x.description||''])};try{localStorage.setItem(k,JSON.stringify(d))}catch(e){}}}catch(e){}}
+ if(!d)return false;d.a.forEach(([v,h,n])=>{const key=`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`,w=parse(key).getDay(),we=w===0||w===6;if(h&&(!we||n))HOL[key]={off:1,name:n||'放假'};else if(!h&&we)HOL[key]={off:0,name:n||'補班'}});return true}
+function needHol(y){if(holY.has(y))return;holY.add(y);loadHol(y).then(ok=>{if(ok)render()})}
+const holOff=d=>!!(HOL[d]&&HOL[d].off);
+const holTag=d=>HOL[d]?`<span class="hol ${HOL[d].off?'':'work'}">${esc(HOL[d].name)}</span>`:'';
+const classesOn=d=>{const t=S.term;if(!t||d<t.start||d>t.end)return [];if(!(t.on||[]).includes(d)&&(t.skip.includes(d)||(t.autoHol!==false&&holOff(d))))return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))};
 const normalCls=d=>{const t=S.term;if(!t||d<t.start||d>t.end)return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w)};
 const ccol=c=>(CCOL[c.color]||CCOL.sky)[1];
 const dlabel=d=>{const x=parse(d);return `${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`};
@@ -632,8 +641,8 @@ function demoFriend(code){const r=a=>a[Math.floor(Math.random()*a.length)],furn=
 
 /* ---------- 今日 ---------- */
 const CARDS={
- hello:{t:'日期與模式',f(){const d=new Date();return `<div class="card hello"><div class="muted" style="color:var(--ink)">${esc(S.nick)}，${d.getHours()<11?'早安':d.getHours()<18?'午安':'晚安'}～</div><div class="d">${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</div><div class="modes">${Object.entries(MODES).map(([k,v])=>`<button data-act="mode" data-m="${k}" class="${mode(today())===k?'on':''}">${v}模式</button>`).join('')}</div></div>`}},
- cls:{t:'今日課程',f(){const d=today(),cs=classesOn(d),off=!cs.length&&normalCls(d).length;return `<div class="card"><h2>今日課程<span class="r"><button class="sm" data-act="clsSet">課表設定</button></span></h2>${cs.length?`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${off?'今天停課，好好休息～':'今天沒有課'}</p>`}</div>`}},
+ hello:{t:'日期與模式',f(){const d=new Date();return `<div class="card hello"><div class="muted" style="color:var(--ink)">${esc(S.nick)}，${d.getHours()<11?'早安':d.getHours()<18?'午安':'晚安'}～</div><div class="d">${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</div>${holTag(today())}<div class="modes">${Object.entries(MODES).map(([k,v])=>`<button data-act="mode" data-m="${k}" class="${mode(today())===k?'on':''}">${v}模式</button>`).join('')}</div></div>`}},
+ cls:{t:'今日課程',f(){const d=today(),cs=classesOn(d),off=!cs.length&&normalCls(d).length;return `<div class="card"><h2>今日課程<span class="r"><button class="sm" data-act="clsSet">課表設定</button></span></h2>${cs.length?`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${off?`今天停課${HOL[d]&&HOL[d].off?`（${esc(HOL[d].name)}）`:''}，好好休息～`:'今天沒有課'}</p>`}</div>`}},
  count:{t:'期末考倒數',f(){const t=today(),up=exams().filter(e=>e.date>=t);if(!up.length)return `<div class="card cd"><h2>期末考倒數</h2><p class="muted">還沒有設定考試，可在設定或行事曆新增。</p></div>`;const n=up[0],dd=Math.round((parse(n.date)-parse(t))/864e5);return `<div class="card cd"><h2>下一場期末考<span class="r">${esc(n.name)}・${n.date.slice(5).replace('-','/')} ${n.time}</span></h2><div class="row"><span class="n">${dd||'TODAY'}</span><b>${dd?'天':'就是今天，加油！'}</b></div><ul>${up.slice(1,4).map(e=>`<li><span>${esc(e.name)}</span><span>${e.date.slice(5).replace('-','/')}・剩 ${Math.round((parse(e.date)-parse(t))/864e5)} 天</span></li>`).join('')}</ul></div>`}},
  prog:{t:'當日進度',f(){const d=today(),s=stats(d),cur=dayT(d).find(x=>!x.done&&!x.skip&&(x.req||mode(d)!=='easy'));const pct=s.req?Math.round(s.reqDone/s.req*100):0;return `<div class="card prog"><h2>當日進度<span class="big">${s.reqDone} / ${s.req}</span></h2><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>必做完成 ${pct}%・選做 ${s.optDone}/${s.opt}</span></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">目前任務・${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:`<div class="now">今天的任務都處理完了，辛苦了！</div>`}</div>`}},
  water:{t:'喝水',f(){const d=today(),g=S.water.goal,n=Math.min(S.water.log[d]||0,g);return `<div class="card wcard"><h2>喝水<span class="r px" style="font-size:22px">${n}/${g}</span></h2><div class="cups">${Array.from({length:g},(_,i)=>px(i<n?CUP1:CUP0)).join('')}</div>${n<g?`<button class="btn bl" style="width:100%" data-act="drink">喝下第 ${n+1} 杯</button>`:`<p class="wdone">今天的水喝夠了！+${S.water.got[d]||0} ★</p>`}${n?'<button class="sm" data-act="undrink" style="margin-top:8px">少記一杯</button>':''}</div>`}},
@@ -649,11 +658,12 @@ const DEFW={d:{hello:2,cls:2,count:2,prog:2,water:2,tasks:4,leis:2,pet:2},m:{}};
 const wrapCi=h=>{const i=h.indexOf('>')+1;return h.slice(0,i)+'<div class="ci">'+h.slice(i,-6)+'</div></div>'};
 const homeCols=()=>matchMedia('(min-width:900px)').matches?4:2;
 function fitAuto(){document.querySelectorAll('#home .slot').forEach(x=>{const c=x.querySelector('.card'),ci=c.querySelector('.ci');if(!ci)return;const base=Math.max(.7,Math.min(1,x.clientWidth/330));
- if(!x.classList.contains('fix')){ci.style.zoom=base;x.style.gridRow=`span ${Math.max(2,Math.ceil((c.offsetHeight+17)/32))}`;return}
+ if(!x.classList.contains('fix')){ci.style.zoom=base;const n=Math.max(2,Math.ceil((c.offsetHeight+17)/32));SPAN[x.dataset.k]=n;x.style.gridRow=`span ${n}`;return}
  const fits=z=>{ci.style.zoom=z;return c.scrollHeight<=c.clientHeight+1&&c.scrollWidth<=c.clientWidth+1};let lo=.6,hi=Math.min(1.4,base*1.4);if(fits(hi))return;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}fits(lo)})}
 function renderToday(){
+ needHol(new Date().getFullYear());
  const h=S.home,C=homeCols(),Lk=C>=4?'d':'m',sz=(h.sz||(h.sz={d:{},m:{}}))[Lk];
- $('#home').innerHTML=h.order.filter(k=>!h.hidden.includes(k)&&CARDS[k]).map(k=>{const z=sz[k]||{w:(DEFW[Lk][k]||C),h:0},w=Math.min(C,z.w);return `<div class="slot ${z.h?'fix':''}" data-k="${k}" style="grid-column:span ${w};${z.h?`grid-row:span ${z.h}`:''}"><span class="rh ktl" data-c="tl"></span><span class="rh ktr" data-c="tr"></span><span class="rh kbl" data-c="bl"></span><span class="rh kbr" data-c="br"></span><div class="cardtools"><button data-act="hHide">隱藏</button>${z.h?'<button data-act="hAuto">自動高度</button>':''}</div>${wrapCi(CARDS[k].f())}</div>`}).join('');
+ $('#home').innerHTML=h.order.filter(k=>!h.hidden.includes(k)&&CARDS[k]).map(k=>{const z=sz[k]||{w:(DEFW[Lk][k]||C),h:0},w=Math.min(C,z.w);return `<div class="slot ${z.h?'fix':''}" data-k="${k}" style="grid-column:span ${w};grid-row:span ${z.h||SPAN[k]||8}"><span class="rh ktl" data-c="tl"></span><span class="rh ktr" data-c="tr"></span><span class="rh kbl" data-c="bl"></span><span class="rh kbr" data-c="br"></span><div class="cardtools"><button data-act="hHide">隱藏</button>${z.h?'<button data-act="hAuto">自動高度</button>':''}</div>${wrapCi(CARDS[k].f())}</div>`}).join('');
  fitAuto();
  $('#v-today').classList.toggle('edit',editHome);$('#editBtn').textContent=editHome?'完成調整':'調整首頁格子';$('#homeHint').textContent=editHome?'拖曳卡片換位置，拉四個角的圓點調整大小，點空白處完成':'長按卡片可以移動、調整大小';
  $('#hiddenbar').innerHTML=h.hidden.length?`<span class="muted">已隱藏：</span>`+h.hidden.map(k=>`<button class="btn" data-act="hShow" data-k="${k}">＋ ${CARDS[k].t}</button>`).join(''):'<span class="muted">隱藏的卡片會出現在這裡</span>';
@@ -661,7 +671,7 @@ function renderToday(){
 
 /* ---------- 行事曆 ---------- */
 function renderCal(){
- const d=parse(sel);
+ const d=parse(sel);needHol(d.getFullYear());if(d.getMonth()===11)needHol(d.getFullYear()+1);if(d.getMonth()===0)needHol(d.getFullYear()-1);
  $('#calTabs').innerHTML=[['month','月曆'],['week','週檢視'],['tl','時間軸']].map(([k,v])=>`<button class="tab ${calMode===k?'on':''}" data-act="calMode" data-m="${k}">${v}</button>`).join('')+`<button class="tab" data-act="calToday">今天</button>`;
  let lbl='',b='';
  if(calMode==='month'){
@@ -669,11 +679,11 @@ function renderCal(){
   const f=new Date(d.getFullYear(),d.getMonth(),1);const off=(f.getDay()+6)%7;const st=new Date(f);st.setDate(1-off);
   b='<div class="calgrid">'+'一二三四五六日'.split('').map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<42;i++){const x=new Date(st);x.setDate(st.getDate()+i);const k=ds(x),ex=examOn(k),n=dayT(k).length;
-   b+=`<button class="day ${x.getMonth()!==d.getMonth()?'out':''} ${ex.length?'exam':''} ${k===sel?'sel':''} ${k===today()?'today':''}" data-act="pick" data-d="${k}"><span class="num">${x.getDate()}</span>${ex.length?`<span class="ex">${esc(ex[0].name)}</span>`:''}<span class="dots">${'<i class="c"></i>'.repeat(Math.min(classesOn(k).length,3))}${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}
+   b+=`<button class="day ${x.getMonth()!==d.getMonth()?'out':''} ${ex.length?'exam':''} ${k===sel?'sel':''} ${k===today()?'today':''}" data-act="pick" data-d="${k}"><span class="num">${x.getDate()}</span>${HOL[k]?`<span class="ex hl ${HOL[k].off?'':'work'}">${esc(HOL[k].name)}</span>`:''}${ex.length?`<span class="ex">${esc(ex[0].name)}</span>`:''}<span class="dots">${'<i class="c"></i>'.repeat(Math.min(classesOn(k).length,3))}${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}
   b+='</div>';
  }else if(calMode==='week'){
   const off=(d.getDay()+6)%7,st=addD(sel,-off);lbl=`${dlabel(st)} – ${dlabel(addD(st,6))}`;
-  b='<div class="week">'+[0,1,2,3,4,5,6].map(i=>{const k=addD(st,i);return `<div class="wcol ${k===sel?'sel':''}" data-act="pick" data-d="${k}" role="button" tabindex="0"><h4>${dlabel(k)}</h4>${classesOn(k).map(c=>`<div class="wtask" style="background:${ccol(c)}">${c.start} ${esc(c.name)}${c.room?' '+esc(c.room):''}</div>`).join('')}${examOn(k).map(e=>`<div class="wtask ex">考試・${esc(e.name)} ${e.time}</div>`).join('')}${dayT(k).map(t=>`<div class="wtask ${t.req?'':'opt'}">${t.start} ${esc(t.title)}</div>`).join('')}</div>`}).join('')+'</div>';
+  b='<div class="week">'+[0,1,2,3,4,5,6].map(i=>{const k=addD(st,i);return `<div class="wcol ${k===sel?'sel':''}" data-act="pick" data-d="${k}" role="button" tabindex="0"><h4>${dlabel(k)}</h4>${holTag(k)}${classesOn(k).map(c=>`<div class="wtask" style="background:${ccol(c)}">${c.start} ${esc(c.name)}${c.room?' '+esc(c.room):''}</div>`).join('')}${examOn(k).map(e=>`<div class="wtask ex">考試・${esc(e.name)} ${e.time}</div>`).join('')}${dayT(k).map(t=>`<div class="wtask ${t.req?'':'opt'}">${t.start} ${esc(t.title)}</div>`).join('')}</div>`}).join('')+'</div>';
  }else{
   lbl=`${d.getFullYear()} 年 ${dlabel(sel)}`;
   const H0=7,H1=24,ph=46;b=`<div class="tl" style="height:${(H1-H0)*ph}px">`;
@@ -687,7 +697,7 @@ function renderCal(){
  }
  $('#calLbl').textContent=lbl;$('#calBody').innerHTML=b;
  const ts=dayT(sel);
- $('#dayPanel').innerHTML=`<h2>${dlabel(sel)} 計畫<span class="r">${MODES[mode(sel)]}模式</span></h2>${(()=>{const cs=classesOn(sel),nc=normalCls(sel),off=S.term?.skip.includes(sel);if(!nc.length)return '';return `<div class="clsbox">${off?`<span>這天停課</span>`:`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`}<button class="sm" data-act="toggleOff">${off?'恢復上課':'這天停課'}</button></div>`})()}${examOn(sel).map(e=>`<div class="restnote" style="background:var(--coral);border-color:#f07b70;color:#fff;display:flex;justify-content:space-between;align-items:center"><span>考試・${esc(e.name)} ${e.time}</span><button class="x" style="color:#fff" data-act="delExam" data-id="${e.id}" aria-label="刪除考試">×</button></div>`).join('')}<ul class="plan">${ts.map((t,i)=>`<li data-id="${t.id}" data-date="${sel}"><div class="mv"><button data-act="up" aria-label="上移" ${i?'':'disabled'}>▲</button><button data-act="down" aria-label="下移" ${i<ts.length-1?'':'disabled'}>▼</button></div><div><div class="ttl" style="font-size:15px">${t.done?'✓ ':''}${esc(t.title)}</div><div class="muted">${t.start}–${t.end}・${esc(subj(t.subj)?.name||'未分類')}・${esc(t.type)}${t.req?'':'・選做'}</div></div><div class="acts"><button class="sm" data-act="editTask">修改</button><button class="sm" data-act="delTask">刪除</button></div></li>`).join('')||'<li class="muted">這天還沒有安排</li>'}</ul>
+ $('#dayPanel').innerHTML=`<h2>${dlabel(sel)} 計畫<span class="r">${MODES[mode(sel)]}模式</span></h2>${HOL[sel]?`<p style="margin:-4px 0 10px">${holTag(sel)}</p>`:''}${(()=>{const cs=classesOn(sel),nc=normalCls(sel),off=nc.length&&!cs.length;if(!nc.length)return '';return `<div class="clsbox">${off?`<span>這天停課${holOff(sel)&&!S.term.skip.includes(sel)?`（${esc(HOL[sel].name)}）`:''}</span>`:`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`}<button class="sm" data-act="toggleOff">${off?'恢復上課':'這天停課'}</button></div>`})()}${examOn(sel).map(e=>`<div class="restnote" style="background:var(--coral);border-color:#f07b70;color:#fff;display:flex;justify-content:space-between;align-items:center"><span>考試・${esc(e.name)} ${e.time}</span><button class="x" style="color:#fff" data-act="delExam" data-id="${e.id}" aria-label="刪除考試">×</button></div>`).join('')}<ul class="plan">${ts.map((t,i)=>`<li data-id="${t.id}" data-date="${sel}"><div class="mv"><button data-act="up" aria-label="上移" ${i?'':'disabled'}>▲</button><button data-act="down" aria-label="下移" ${i<ts.length-1?'':'disabled'}>▼</button></div><div><div class="ttl" style="font-size:15px">${t.done?'✓ ':''}${esc(t.title)}</div><div class="muted">${t.start}–${t.end}・${esc(subj(t.subj)?.name||'未分類')}・${esc(t.type)}${t.req?'':'・選做'}</div></div><div class="acts"><button class="sm" data-act="editTask">修改</button><button class="sm" data-act="delTask">刪除</button></div></li>`).join('')||'<li class="muted">這天還沒有安排</li>'}</ul>
  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn pk" data-act="addTask" data-date="${sel}">＋ 新增學習任務</button><div class="row"><button class="btn" style="flex:1" data-act="clsSet">課表設定</button><button class="btn" style="flex:1" data-act="copyFrom">複製其他日期</button><button class="btn" style="flex:1" data-act="addExam">新增考試</button></div><div class="row"><button class="btn" style="flex:1" data-act="restore">恢復預設計畫</button><button class="btn" style="flex:1" data-act="saveTpl">存為預設計畫</button></div></div>`;
 }
 
@@ -751,7 +761,11 @@ function renderMini(el){el=el||$('#mini');const d=today(),s=stats(d),cur=dayT(d)
  el.innerHTML=`<div class="card prog"><div class="minipet"><div style="width:64px">${petArt()}</div><div style="flex:1"><b>${s.reqDone}/${s.req}</b> 必做完成<div class="bar" style="margin-top:4px"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div></div></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:'<p>今天都完成了！</p>'}<button class="btn bl" style="width:100%;margin-top:8px" data-act="drink" ${wn>=g?'disabled':''}>喝水 ${wn}/${g}${wn>=g?' 達標！':''}</button><button class="btn dash" style="margin-top:8px" data-act="exitMini">${pipWin&&el!==$('#mini')?'關閉小視窗':'回到完整版'}</button></div>`}
 
 /* ---------- render ---------- */
-function render(){
+const APPVER='1.5';
+if(/[?&]u=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+let lastView=null;const SPAN={};
+function render(){const y0=scrollY,same=lastView===view,mn=document.querySelector('main');lastView=view;if(same&&mn)mn.style.minHeight=mn.offsetHeight+'px';_render();if(same){if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(mn)mn.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)})}else if(mn)mn.style.minHeight=''}
+function _render(){
  petTick();
  $('#starN').textContent=S.stars;
  document.body.classList.toggle('mini',location.hash==='#mini');
@@ -804,11 +818,11 @@ const A={
  delTask(id,d){const t=find(d,id);modal(`<h2>刪除任務？</h2><p>「${esc(t.title)}」會從 ${dlabel(d)} 移除。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{S.tasks[d]=dayT(d).filter(x=>x.id!==id);commit()})},
  up(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];commit()}},
  down(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];commit()}},
- toggleOff(){const k=S.term.skip;const i=k.indexOf(sel);if(i>=0)k.splice(i,1);else k.push(sel);commit()},
- clsSet(){const t=S.term;modal(`<h2>課表設定</h2><form class="f"><div class="two"><label>學期開始<input type="date" name="s" value="${t.start}" required></label><label>學期結束<input type="date" name="e" value="${t.end}" required></label></div><button class="btn pk">儲存學期日期</button></form>
+ toggleOff(){const t=S.term;t.on=t.on||[];const rm=(a,v)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1)};if(!classesOn(sel).length){rm(t.skip,sel);if(t.autoHol!==false&&holOff(sel)&&!t.on.includes(sel))t.on.push(sel)}else{rm(t.on,sel);if(!(t.autoHol!==false&&holOff(sel)))t.skip.push(sel)}commit()},
+ clsSet(){const t=S.term;modal(`<h2>課表設定</h2><form class="f"><div class="two"><label>學期開始<input type="date" name="s" value="${t.start}" required></label><label>學期結束<input type="date" name="e" value="${t.end}" required></label></div><label class="ck"><input type="checkbox" name="ah" ${t.autoHol!==false?'checked':''}>國定假日自動停課</label><button class="btn pk">儲存學期設定</button></form>
   <h3 class="sec">每週課程</h3><ul class="todo">${[1,2,3,4,5,6,0].flatMap(w=>S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))).map(c=>`<li><span><i class="sw2" style="background:${ccol(c)}"></i>週${WDN[c.wd]} ${c.start}–${c.end}・${esc(c.name)}${c.room?'・'+esc(c.room):''}</span><button class="sm" data-act="editCls" data-k="${c.id}">修改</button><button class="x" data-act="delCls" data-k="${c.id}" aria-label="刪除">×</button></li>`).join('')||'<li class="muted">還沒有課程</li>'}</ul><button class="btn gn" data-act="addCls" style="width:100%">＋ 新增課程</button>
   <h3 class="sec">停課日</h3><ul class="todo">${[...t.skip].sort().map(d=>`<li><span>${d}（${WDN[parse(d).getDay()]}）</span><button class="x" data-act="delSkip" data-k="${d}" aria-label="移除">×</button></li>`).join('')||'<li class="muted">沒有停課日</li>'}</ul><div class="row"><input type="date" id="skipIn" style="flex:1"><button class="btn" data-act="addSkip">新增停課日</button></div>
-  <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{if(fd.get('s')>fd.get('e')){toast('結束日要在開始日之後');return false}t.start=fd.get('s');t.end=fd.get('e');toast('學期日期已更新');commit()})},
+  <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{if(fd.get('s')>fd.get('e')){toast('結束日要在開始日之後');return false}t.start=fd.get('s');t.end=fd.get('e');t.autoHol=!!fd.get('ah');toast('學期日期已更新');commit()})},
  addCls(){clsForm()},
  editCls(_,__,b){clsForm(S.classes.find(c=>c.id===b.dataset.k))},
  delCls(_,__,b){S.classes=S.classes.filter(c=>c.id!==b.dataset.k);save();render();A.clsSet()},
@@ -844,6 +858,12 @@ const A={
  async giveStar(_,__,b){const f=curF(),n=+b.dataset.k;if(!f||S.stars<n)return;const {error}=await sb.from('gifts').insert({to_id:f.uid,kind:'star',amount:n});if(error){toast('送禮失敗，請確認網路');return}S.stars-=n;S.giftSent=S.giftSent||{};S.giftSent[f.uid]=(S.giftSent[f.uid]||0)+1;f.got++;closeM();petSay=`收到 ${n} 顆星星，好開心！`;commit();react()},
  unfriend(_,__,b){const f=FR.find(x=>x.code===b.dataset.k);modal(`<h2>刪除好友 ${esc(f.name)}？</h2><p>雙方的好友名單都會移除。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{sb.rpc('remove_friend',{p_fid:f.uid}).then(({error})=>{if(error){toast('刪除失敗');return}loadFriends().then(render)})})},
  login(){authModal()},
+ async checkUpd(_,__,b){b.disabled=true;b.textContent='檢查中…';let latest=null;try{const t=await (await fetch('./index.html?nc='+Date.now(),{cache:'no-store'})).text();latest=(t.match(/const APPVER='([^']+)'/)||[])[1]||null}catch(e){}
+  if(!latest){toast('連不到網路，稍後再試');b.disabled=false;b.textContent='檢查更新';return}
+  if(latest===APPVER){toast(`已經是最新版 ${APPVER}`);b.disabled=false;b.textContent='檢查更新';return}
+  b.textContent=`更新到 ${latest}…`;try{if(user)await pushNow()}catch(e){}
+  try{const regs=await navigator.serviceWorker?.getRegistrations?.()||[];for(const r of regs){try{await r.update()}catch(e){}}const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));await fetch('./sw.js',{cache:'reload'})}catch(e){}
+  location.replace(location.pathname+'?u='+Date.now())},
  async signUp(){const em=$('#authEm').value.trim(),pw=$('#authPw').value;if(!em||pw.length<6){toast('請填 Email 和至少 6 個字的密碼');return}const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error){authModal('註冊失敗：'+authErr(error.message));return}if(!data.session)modal(`<h2>確認信已寄出</h2><p>請到 ${esc(em)} 收信，點信裡的確認連結，再回到這裡登入。</p><button class="btn pk" data-act="login" style="width:100%">回到登入</button>`,()=>{})},
  localOnly(){S.localOnly=1;save();closeM()},
  async logout(){await sb.auth.signOut();S.localOnly=1;save();closeM();toast('已登出，資料保留在這台裝置')},
@@ -858,7 +878,7 @@ const A={
   <h2 style="margin-top:18px">帳號與同步</h2>${!sb?'<p class="muted" style="margin-top:0">還沒設定雲端同步（config.js）。</p>':user?`<p class="muted" style="margin-top:0">已登入：${esc(user.email)}</p><div class="row"><button class="btn" data-act="syncNow" style="flex:1">立即同步</button><button class="btn" data-act="logout" style="flex:1">登出</button></div>`:'<p class="muted" style="margin-top:0">目前只存在這台裝置。</p><button class="btn pk" data-act="login" style="width:100%">登入或註冊</button>'}
   <h2 style="margin-top:18px">迷你視窗</h2><p class="muted" style="margin-top:0">只顯示目前任務、喝水和進度的小視窗。電腦上用 Chrome 或 Edge 會浮在其他視窗上面。</p><button class="btn bl" data-act="mini" style="width:100%">開啟迷你視窗</button>
   <h2 style="margin-top:18px">資料</h2><div class="row"><button class="btn" data-act="exportD" style="flex:1">複製備份資料</button><button class="btn" data-act="importD" style="flex:1">貼上還原</button></div><button class="btn" data-act="clearD" style="width:100%;margin-top:10px">清除所有資料、從空白開始</button>
-  <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{S.nick=fd.get('nick')||S.nick;const n=(k,a,b,dv)=>{const v=parseInt(fd.get(k),10);return isNaN(v)?dv:Math.max(a,Math.min(b,v))};S.cfg.taskStar=n('ts',0,100,5);S.cfg.waterStar=n('ws',0,100,5);S.water.goal=n('wg',1,20,3);toast('設定已儲存');commit()})},
+  <button class="btn dash" data-close style="margin-top:14px">關閉</button><div class="row" style="justify-content:center;margin-top:10px"><span class="muted" style="font-size:13px">目前版本 ${APPVER}</span><button class="btn" data-act="checkUpd">檢查更新</button></div>`,fd=>{S.nick=fd.get('nick')||S.nick;const n=(k,a,b,dv)=>{const v=parseInt(fd.get(k),10);return isNaN(v)?dv:Math.max(a,Math.min(b,v))};S.cfg.taskStar=n('ts',0,100,5);S.cfg.waterStar=n('ws',0,100,5);S.water.goal=n('wg',1,20,3);toast('設定已儲存');commit()})},
  async mini(){closeM();if('documentPictureInPicture' in window){try{const w=await documentPictureInPicture.requestWindow({width:340,height:330});document.querySelectorAll('style,link[rel=stylesheet]').forEach(n=>w.document.head.appendChild(n.cloneNode(true)));w.document.body.className='mini';w.document.body.style.padding='0';const m=w.document.createElement('div');m.id='mini';m.style.display='block';w.document.body.appendChild(m);pipWin=w;w.document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='exitMini'){w.close();return}const li=b.closest('[data-id]');A[b.dataset.act]?.(li?.dataset.id,li?.dataset.date||today(),b,e)});w.addEventListener('pagehide',()=>{pipWin=null});renderMini(m);return}catch(e){}}location.hash='mini'},
  exportD(_,__,b){navigator.clipboard?.writeText(JSON.stringify(S)).then(()=>toast('備份資料已複製'),()=>toast('無法複製，請改用電腦瀏覽器'))},
  importD(){modal(`<h2>貼上備份資料</h2><form class="f"><textarea name="j" required placeholder="把複製的備份資料貼在這裡"></textarea><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">還原</button></div></form>`,fd=>{try{const o=JSON.parse(fd.get('j'));if(!o.v)throw 0;S=o;toast('已還原');commit()}catch(e){toast('資料格式不對');return false}})},
