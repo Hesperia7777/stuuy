@@ -9,8 +9,71 @@
   "background_color": "#fff8ea",
   "theme_color": "#ffc2d1",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "喝一杯水",
+      "short_name": "喝水",
+      "url": "./?act=drink",
+      "icons": [
+        {
+          "src": "sc-water.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "今日任務",
+      "short_name": "今日",
+      "url": "./?go=today",
+      "icons": [
+        {
+          "src": "sc-tasks.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "行事曆",
+      "short_name": "行事曆",
+      "url": "./?go=cal",
+      "icons": [
+        {
+          "src": "sc-cal.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "寵物房間",
+      "short_name": "房間",
+      "url": "./?go=room",
+      "icons": [
+        {
+          "src": "sc-room.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

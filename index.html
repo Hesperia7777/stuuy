@@ -474,13 +474,13 @@ async function claimGifts(){if(!sb||!user)return;const {data}=await sb.from('gif
  await loadFriends();const nm=id=>FR.find(f=>f.uid===id)?.name||'好友',msg=[];
  care(0,10);data.forEach(g=>{if(g.kind==='star'){S.stars+=g.amount;msg.push(`${nm(g.from_id)} 送你 ${g.amount} ★`)}else if(item(g.item)){S.inv[g.item]=(S.inv[g.item]||0)+g.amount;msg.push(`${nm(g.from_id)} 送你${item(g.item).name}`)}});
  save();render();toast('收到禮物！'+msg.join('、'))}
-async function afterLogin(){if(authDone)return;authDone=true;setSync('同步中…');await ensureProfile();await pull();await loadFriends();if(pendingAdd){const c=pendingAdd;pendingAdd=null;await addFriend(c)}render()}
+async function afterLogin(){if(authDone)return;authDone=true;setSync('同步中…');await ensureProfile();await pull();await loadFriends();runPending();if(pendingAdd){const c=pendingAdd;pendingAdd=null;await addFriend(c)}render()}
 function authModal(msg=''){if(!sb)return;modal(`<h2>登入 Tama Study Club</h2><p class="muted" style="margin-top:0">登入後，電腦和手機會同步同一份資料，也能加好友。</p>${msg?`<div class="restnote">${esc(msg)}</div>`:''}<form class="f"><label>Email<input type="email" name="em" id="authEm" autocomplete="email" required></label><label>密碼（至少 6 個字）<input type="password" name="pw" id="authPw" autocomplete="current-password" minlength="6" required></label><div class="row"><button class="btn pk" style="flex:1">登入</button><button class="btn" style="flex:1" type="button" data-act="signUp">註冊新帳號</button></div></form><button class="btn dash" data-act="localOnly" style="margin-top:12px">先在這台裝置使用</button>`,fd=>{signIn(fd.get('em'),fd.get('pw'));return false})}
 const authErr=m=>/Invalid login/i.test(m)?'Email 或密碼不對':/not confirmed/i.test(m)?'還沒完成信箱驗證，請先點確認信裡的連結':/already registered/i.test(m)?'這個 Email 已經註冊過，請直接登入':/rate limit|security purposes/i.test(m)?'操作太頻繁，請稍等一分鐘再試':m;
 async function signIn(em,pw){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)authModal('登入失敗：'+authErr(error.message))}
 if(sb){sb.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;
  if(u){user=u;closeM();setTimeout(afterLogin,0)}
- else{user=null;FR=[];authDone=false;setSync('資料存在這台裝置。');if(ev==='INITIAL_SESSION'&&!S.localOnly)setTimeout(()=>authModal(),0);if(ev==='SIGNED_OUT')render()}});
+ else{user=null;FR=[];authDone=false;setSync('資料存在這台裝置。');if(ev==='INITIAL_SESSION'){setTimeout(runPending,0);if(!S.localOnly)setTimeout(()=>authModal(),0)}if(ev==='SIGNED_OUT')render()}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user){pull();loadFriends().then(()=>{if(view==='pet'||view==='room')render()})}});
  addEventListener('online',()=>{if(user)pushNow()})}
 
@@ -761,8 +761,10 @@ function renderMini(el){el=el||$('#mini');const d=today(),s=stats(d),cur=dayT(d)
  el.innerHTML=`<div class="card prog"><div class="minipet"><div style="width:64px">${petArt()}</div><div style="flex:1"><b>${s.reqDone}/${s.req}</b> 必做完成<div class="bar" style="margin-top:4px"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div></div></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:'<p>今天都完成了！</p>'}<button class="btn bl" style="width:100%;margin-top:8px" data-act="drink" ${wn>=g?'disabled':''}>喝水 ${wn}/${g}${wn>=g?' 達標！':''}</button><button class="btn dash" style="margin-top:8px" data-act="exitMini">${pipWin&&el!==$('#mini')?'關閉小視窗':'回到完整版'}</button></div>`}
 
 /* ---------- render ---------- */
-const APPVER='1.5';
-if(/[?&]u=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+const APPVER='1.6';
+const QS=new URLSearchParams(location.search);let pendingAct=QS.get('act');{const g=QS.get('go');if(['today','cal','room'].includes(g))view=g}
+if(location.search)history.replaceState(null,'',location.pathname+location.hash);
+function runPending(){if(pendingAct==='drink'){pendingAct=null;view='today';A.drink()}}
 let lastView=null;const SPAN={};
 function render(){const y0=scrollY,same=lastView===view,mn=document.querySelector('main');lastView=view;if(same&&mn)mn.style.minHeight=mn.offsetHeight+'px';_render();if(same){if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(mn)mn.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)})}else if(mn)mn.style.minHeight=''}
 function _render(){
@@ -925,6 +927,7 @@ function checkAdd(){const m=location.hash.match(/^#add-([A-Z0-9]{6})$/);if(!m)re
 }
 addEventListener('hashchange',()=>{if(!checkAdd())render()});
 checkAdd();
+if(!sb)runPending();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){toast('有新版本，重新打開 App 就會更新')}})})}).catch(()=>{})}
 render();
 }
