@@ -191,9 +191,16 @@ main{max-width:1160px;margin:0 auto;padding:8px 16px 24px}
 <style>
 .nf{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.nf legend{font-weight:700;padding:0 6px}
 .fst{max-width:760px;margin:16px auto 0}.flt{list-style:none;padding:0;margin:0}.flt li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:2px dashed #f0dfc8;font-size:14px}.flt li span:nth-child(2){flex:1}.flt li.d span:nth-child(2){text-decoration:line-through;color:var(--sub)}.ck2{width:1.2em}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ach{border:2px solid var(--line);border-radius:16px;padding:10px;background:#f6efe3;color:var(--sub);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.ach svg{width:30px;height:34px;opacity:.35}.ach.on{background:var(--yel);border-color:var(--yel2);color:var(--ink)}.ach.on svg{opacity:1}.ach small{font-size:12px}
+.boxbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-2px 0 10px}.boxbtn svg{width:26px;height:24px}.boxo{text-align:center;padding:10px}.boxo svg{width:90px;height:90px}
+.fill{color:#c98a18!important;font-weight:700}
+.mypets{display:grid;gap:10px}.mypet{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px;background:#fff}.mypet.on{border-color:var(--yel2);background:#fffbea}.mypet .pw{width:64px}.mypet .chip{margin-left:6px}
+.petc.lock{background:#f6efe3;color:var(--sub)}.petc.lock svg{opacity:.4}.petc small{font-size:12px;font-weight:400}
 .streak{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-weight:700;font-size:14px}.streak svg{width:18px;height:18px}
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.wk div{background:var(--yel);border:2px solid var(--yel2);border-radius:14px;padding:10px;text-align:center;font-size:13px}.wk b{display:block;font-size:22px}
 .sbar{display:grid;grid-template-columns:7em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}.sbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar b{text-align:right}
+.ttr{display:grid;grid-template-columns:5.4em minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center;padding:6px 0;border-bottom:2px dashed #f0dfc8}.ttr select,.ttr input{min-height:38px;padding:4px 6px;font-size:14px}
+.ttr .tn{grid-column:1/3}.ttr .tr{grid-column:3/5}.ttr .x{grid-row:1;grid-column:4}
 .clist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .clist li{display:flex;align-items:center;gap:10px;background:var(--c);border:2px solid rgba(90,61,43,.18);border-radius:12px;padding:6px 10px}
 .clist .px{font-size:14px;line-height:1.1;display:flex;flex-direction:column;min-width:44px}
@@ -257,6 +264,7 @@ textarea{min-height:90px;resize:vertical}
 .acc{position:absolute;left:50%;transform:translateX(-50%);width:46%;top:-26%}
 .acc.flower{width:30%;top:-12%;left:72%}
 .acc.bow{width:40%;top:-10%;left:26%}
+.acc.glasses{width:62%;top:36%}.acc.ears{width:70%;top:-12%}
 .room .say{position:absolute;left:50%;top:6%;transform:translateX(8%);max-width:46%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700}
 .hearts{position:absolute;inset:0;pointer-events:none}
 .hearts i{position:absolute;width:16px;height:14px;animation:up 1.2s ease-out forwards}
@@ -410,9 +418,15 @@ const PETS={
  mochi:{name:'麻糬丸',px:["......gg......",".....gg.g.....","....kkkkkk....","..kkwwwwwwkk..",".kwwwwwwwwwwk.",".kwwwwwwwwwwk.","kwwwewwwwewwwk","kwppwwwwwwppwk","kwwwwwkkwwwwwk","kwwwwwwwwwwwwk",".kwwwwwwwwwwk.","..kkkkkkkkkk.."]},
  pudding:{name:'布丁仔',px:["....kkkkkk....","...kbbbbbbk...","..kbbbbbbbbk..","..kyybyybyyk..",".kyyyyyyyyyyk.",".kyyeyyyyeyyk.",".kyppyyyyppyk.",".kyyyykkyyyyk.","kyyyyyyyyyyyyk","kyyyyyyyyyyyyk","kkkkkkkkkkkkkk","kwwwwwwwwwwwwk",".kkkkkkkkkkkk."]},
  cloud:{name:'雲朵寶',px:["....kkk.kkk...","...kccckccck..","..kccccccccck.",".kkccccccccckk","kcccccccccccck","kcccecccceccck","kcppccccccppck","kccccckkccccck","kcccccccccccck",".kkcckkkkcckk.","...kk....kk..."]},
+ mush:{name:'蘑菇菇',px:["....rrrrrr....","..rrwwrrrrrr..",".rrrwwrrrwwrr.","rrrrrrrrrwwrrr","rrwwrrrrrrrrrr","kkkkkkkkkkkkkk","..kwwwwwwwwk..","..kwewwwwewk..","..kwpwwwwpwk..","..kwwwkkwwwk..","..kwwwwwwwwk..","...kkkkkkkk..."]},
+ cactus:{name:'仙人球',px:["......pp......","....kkkkkk....","...kggggggk...","..kggggggggk..","..kgeggggegk..",".kkgpggggpgkk.","..kgggkkgggk..","..kggggggggk..","...kkkkkkkk...","...kbbbbbbk...","...kbbbbbbk...","....kkkkkk...."]},
+ star:{name:'星星仔',px:["......kk......",".....kyyk.....","....kyyyyk....","kkkkyyyyyykkkk",".kyyyyyyyyyyk.","..kyeyyyyeyk..","..kpyykkyypk..","...kyyyyyyk...","..kyyykkyyyk..",".kyyk....kyyk.",".kkk......kkk."]},
+ snow:{name:'雪球',px:["....kkkkkk....","..kkwwwwwwkk..",".kwwwwwwwwwwk.","kwwwewwwwewwwk","kwppwwwwwwppwk","kwwwwwkkwwwwwk","krrrrrrrrrrrrk","kwwwwwwwwrrwwk",".kwwwwwwwrrwk.","..kkkkkkkkkk.."]},
  berry:{name:'莓莓',px:["....g.gg.g....",".....gggg.....","...kkggggkk...","..krrrggrrrk..",".krrsrrrrsrrk.",".krrerrrrerrk.",".krpprrrrpprk.",".krrrrkkrrrrk.","..krsrrrrsrk..","...krrrrrrk...","....krrrrk....",".....kkkk....."]}
 };
 const ACC={
+ glasses:["kkkkkkk","keekeek",".kk.kk."],
+ ears:["k.....k","kk...kk","kpk.kpk"],
  crown:["o..o..o","oo.o.oo","ooooooo","orooroo"],
  hat:["....w..","...rr..","..rrrr.",".rrrrrr","wwwwwww"],
  bow:["pp...pp","pppkppp","pp...pp"],
@@ -447,8 +461,11 @@ if(!S.classes){S.clsFix1=1;S.clsFix2=1;S.clsFix3=1;const c=(wd,start,end,name,ro
 if(!S.clsFix1){S.classes.forEach(c=>{if(c.name!=='開會'&&c.start.endsWith(':00'))c.start=c.start.slice(0,3)+'10'});S.clsFix1=1}
 if(!S.clsFix2){S.classes.forEach(c=>{if(c.name!=='開會'&&c.end.endsWith(':50'))c.end=pad(+c.end.slice(0,2)+1)+':00'});S.clsFix2=1}
 if(!S.clsFix3){S.classes=S.classes.filter(c=>c.name!=='開會');S.clsFix3=1}
+if(!S.pets){S.pets=[Object.assign({},S.pet,{uid:uid()})];S.petAct=0}S.pets.forEach(p=>{if(!p.uid)p.uid=uid()});S.petAct=Math.min(S.petAct||0,S.pets.length-1);S.pet=S.pets[S.petAct];
+if(!S.petOwn)S.petOwn=['mochi','pudding','cloud','berry'];S.pets.forEach(p=>{if(!S.petOwn.includes(p.id))S.petOwn.push(p.id)});
+if(!S.ach)S.ach={};if(!S.box)S.box={};if(!S.login)S.login={};if(!S.allGot)S.allGot={};
 if(!S.notify)S.notify={on:true,cls:10,water:'10:00,14:00,18:00',pet:true};
-if(!S.cfg)S.cfg={taskStar:5,waterStar:5};if(S.cfg.streakStar==null)S.cfg.streakStar=20;
+if(!S.cfg)S.cfg={taskStar:5,waterStar:5};if(S.cfg.streakStar==null)S.cfg.streakStar=20;for(const [k,v] of [['loginStar',1],['allStar',10],['optStar',2],['todoStar',2]])if(S.cfg[k]==null)S.cfg[k]=v;
 if(!S.water){S.water={goal:3,log:{},got:{}};if(!S.home.order.includes('water'))S.home.order.splice(Math.max(0,S.home.order.indexOf('prog')+1),0,'water')}
 (S.friends||[]).forEach(f=>migR(f.room));
 if(!S.me)S.me={code:Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')};
@@ -466,7 +483,7 @@ const newCode=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[M
 function setSync(t){const el=document.getElementById('syncLine');if(el)el.textContent=t}
 function syncPush(){if(!sb||!user)return;clearTimeout(pushT);setSync('同步中…');pushT=setTimeout(pushNow,1200)}
 async function pushNow(){if(!sb||!user)return;const d=today(),st=stats(d),now=new Date().toISOString();
- const [a,b]=await Promise.all([sb.from('app_state').upsert({user_id:user.id,data:S,updated_at:now}),sb.from('profiles').upsert({user_id:user.id,code:S.me.code,nick:S.nick,pet:S.pet,room:S.room,prog:{date:d,req:st.req,done:st.reqDone,share:S.share?shareData():null},updated_at:now})]);
+ const [a,b]=await Promise.all([sb.from('app_state').upsert({user_id:user.id,data:S,updated_at:now}),sb.from('profiles').upsert({user_id:user.id,code:S.me.code,nick:S.nick,pet:S.pet,room:Object.assign({},S.room,{petList:S.pets.slice(0,MAXPET).map(p=>({id:p.id,acc:p.acc||null,st:{sick:!!(p.st&&p.st.sick)}}))}),prog:{date:d,req:st.req,done:st.reqDone,share:S.share?shareData():null},updated_at:now})]);
  setSync(a.error||b.error?'同步失敗，連上網路後會再試':`已同步・${user.email}`)}
 async function ensureProfile(){const {data}=await sb.from('profiles').select('code').eq('user_id',user.id).maybeSingle();if(data){S.me.code=data.code;return}
  for(let i=0;i<6;i++){const {error}=await sb.from('profiles').insert({user_id:user.id,code:S.me.code,nick:S.nick,pet:S.pet,room:S.room});if(!error)return;if(!/duplicate|unique/i.test(error.message))return;S.me.code=newCode()}}
@@ -483,7 +500,7 @@ const toF=p=>{const room=p.room&&typeof p.room==='object'?p.room:{wall:'cream',f
 async function loadFriends(){if(!sb||!user){FR=[];return}const {data:fs}=await sb.from('friends').select('friend_id').eq('user_id',user.id);const ids=(fs||[]).map(x=>x.friend_id);if(!ids.length){FR=[];return}const {data:ps}=await sb.from('profiles').select('user_id,code,nick,pet,room,prog').in('user_id',ids);FR=(ps||[]).map(toF)}
 async function claimGifts(){if(!sb||!user)return;const {data}=await sb.from('gifts').update({claimed:true}).eq('to_id',user.id).eq('claimed',false).select('from_id,kind,item,amount');if(!data||!data.length)return;
  await loadFriends();const nm=id=>FR.find(f=>f.uid===id)?.name||'好友',msg=[];
- care(0,10);data.forEach(g=>{if(g.kind==='star'){S.stars+=g.amount;msg.push(`${nm(g.from_id)} 送你 ${g.amount} ★`)}else if(item(g.item)){S.inv[g.item]=(S.inv[g.item]||0)+g.amount;msg.push(`${nm(g.from_id)} 送你${item(g.item).name}`)}});
+ careAll(0,10);data.forEach(g=>{if(g.kind==='star'){S.stars+=g.amount;msg.push(`${nm(g.from_id)} 送你 ${g.amount} ★`)}else if(item(g.item)){S.inv[g.item]=(S.inv[g.item]||0)+g.amount;msg.push(`${nm(g.from_id)} 送你${item(g.item).name}`)}});
  save();render();toast('收到禮物！'+msg.join('、'))}
 async function afterLogin(){if(authDone)return;authDone=true;setSync('同步中…');await ensureProfile();await pull();await loadFriends();runPending();if(pendingAdd){const c=pendingAdd;pendingAdd=null;await addFriend(c)}render()}
 function authModal(msg=''){if(!sb)return;modal(`<h2>登入 Tama Study Club</h2><p class="muted" style="margin-top:0">登入後，電腦和手機會同步同一份資料，也能加好友。</p>${msg?`<div class="restnote">${esc(msg)}</div>`:''}<form class="f"><label>Email<input type="email" name="em" id="authEm" autocomplete="email" required></label><label>密碼（至少 6 個字）<input type="password" name="pw" id="authPw" autocomplete="current-password" minlength="6" required></label><div class="row"><button class="btn pk" style="flex:1">登入</button><button class="btn" style="flex:1" type="button" data-act="signUp">註冊新帳號</button></div></form><button class="btn dash" data-act="localOnly" style="margin-top:12px">先在這台裝置使用</button>`,fd=>{signIn(fd.get('em'),fd.get('pw'));return false})}
@@ -520,6 +537,8 @@ const holTag=d=>HOL[d]?`<span class="hol ${HOL[d].off?'':'work'}">${esc(HOL[d].n
 const classesOn=d=>{const t=S.term;if(!t||d<t.start||d>t.end)return [];if(!(t.on||[]).includes(d)&&(t.skip.includes(d)||(t.autoHol!==false&&holOff(d))))return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w).sort((a,b)=>a.start.localeCompare(b.start))};
 const normalCls=d=>{const t=S.term;if(!t||d<t.start||d>t.end)return [];const w=parse(d).getDay();return S.classes.filter(c=>c.wd===w)};
 const ccol=c=>(CCOL[c.color]||CCOL.sky)[1];
+function give(n,d){d=d||today();S.stars+=n;S.earned+=n;S.starLog[d]=(S.starLog[d]||0)+n}
+function take(n,d){d=d||today();S.stars=Math.max(0,S.stars-n);S.earned=Math.max(0,S.earned-n);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-n)}
 const dayDone=d=>{if(mode(d)==='rest')return null;const s=stats(d);if(!s.req)return null;return s.reqDone>=s.req};
 function streak(){const first=Object.keys(S.tasks).filter(k=>S.tasks[k].length).sort()[0];if(!first)return 0;let n=0,x=today();if(dayDone(x)===true)n++;x=addD(x,-1);while(x>=first){const r=dayDone(x);if(r===false)break;if(r===true)n++;x=addD(x,-1)}return n}
 const monOf=d=>addD(d,-((parse(d).getDay()+6)%7));
@@ -561,6 +580,26 @@ const SP={cake:ACC.cake,pud:ACC.pud,
  cert:["kkkkkkkkkk","kyyyyyyyyk","kywwwwwwyk","kywkkkkwyk","kywwwwrwyk","kyyyyyyyyk","kkkkkkkkkk"],
  wshelf:["...gg.....","..gggg..rr","..kbbk..rr","..kbbk..cc","kkkkkkkkkk","kddddddddk",".k......k."],
  garland:["kkkkkkkkkkkk","rr.yy.gg.cc.",".r..y..g..c."],
+ ramen:["..k.k..",".kkkkk.","kyyyyyk","kwywywk",".kbbbk.","..kkk.."],
+ pancake:["..yyy..",".bbbbb.","bbbbbbb","yyyyyyy","bbbbbbb",".wwwww."],
+ boba:["...k..","..k...","kwwwwk","kbbbbk","kbbbbk","kebebk",".kkkk."],
+ melon:["...g...","..rrr..",".rerer.","rrrrrrr","wwwwwww","ggggggg"],
+ fish:["..b....",".bbb..b","bbebbbb",".bbb..b","..b...."],
+ bento:["kkkkkkk","kwwrggk","kwwyygk","kwwrrgk","kkkkkkk"],
+ sofa:["..kkkkkkkk..",".kppppppppk.",".kppppppppk.","kkkkkkkkkkkk","kpkppppppkpk","kpkppppppkpk","kkkkkkkkkkkk",".kd......dk."],
+ globe:["..kkk..",".kcgck.","kcggcck","kccgcck",".kcgck.","..kkk..","...d...","..ddd.."],
+ bowl:["..kkkk..",".kcccck.","kcccccck","kcooccck","kcccccck",".kcccck.","..kkkk..",".dddddd."],
+ beanbag:["..kkkk..",".kllllk.","kllwlllk","kllllllk","kllllllk",".kkkkkk."],
+ piano:["kkkkkkkkkk","keeeeeeeek","keeeeeeeek","kkkkkkkkkk","kwewwewwek","kwwwwwwwwk","kkkkkkkkkk","ke......ek"],
+ flamp:["kkkkk","kyyyk",".kkk.","..k..","..k..","..k..","..k..",".kkk."],
+ trophy:["ooooooo","ooyyyoo",".ooooo.","..ooo..","...o...","..ooo..",".kkkkk."],
+ rlamp:["..rrr..",".ryyyr.","rygggyr","ygcccgy",".kkkkk.","...k...","..kkk.."],
+ lights:["kkkkkkkkkkkk","y.p.c.y.p.c.","y.p.c.y.p.c."],
+ map:["kkkkkkkkkk","kccggccgck","kcgggcccck","kccgccggck","kcccccgcck","kkkkkkkkkk"],
+ mirror:["..kkkk..",".kccwck.","kcwcccck","kccccwck","kcccccck",".kcccck.","..kkkk.."],
+ photos:["kkkkk.kkkk","kpwpk.kgck","kkkkk.kkkk","kkkk.kkkkk","kcyk.kpppk","kkkk.kkkkk"],
+ box:["...p.p...","....p....","kkkkkkkkk","kyyypyyyk","kkkkpkkkk",".kyypyyk.",".kyypyyk.",".kkkkkkk."],
+ medal:["..r.r..","..rrr..","..kkk..",".koook.","kooyook","kooyook",".koook.","..kkk.."],
  tree:["....o....","...ggg...","..ggrgg..",".ggggggg.","..ggygg..",".gggggrg.","ggggggggg","....d....","...kkk..."]};
 const CHK=(a,b,n)=>`background-color:${a};background-image:conic-gradient(${b} 25%,transparent 0 50%,${b} 0 75%,transparent 0);background-size:${n}px ${n}px`;
 const SKIN={
@@ -572,7 +611,11 @@ const SKIN={
  wood:'background:repeating-linear-gradient(0deg,#dcaa70 0 12px,#c48c52 12px 14px)',
  grass:'background:#9bd673;background-image:radial-gradient(#7fc25a 2px,transparent 2.5px);background-size:14px 12px',
  pinkc:CHK('#fff','#ffc2d1',28),
- tile:CHK('#fff','#cdeafc',28)};
+ tile:CHK('#fff','#cdeafc',28),
+ rainbow:'background:repeating-linear-gradient(90deg,#ffc2d1 0 6px,#ffe596 6px 12px,#d4f0b4 12px 18px,#cdeafc 18px 24px)',
+ skyw:'background:#cdeafc;background-image:radial-gradient(#fff 3px,transparent 3.5px);background-size:16px 16px',
+ tatami:'background:repeating-linear-gradient(0deg,#d9e3a6 0 12px,#c5d18c 12px 14px)',
+ carpet:CHK('#e6dafc','#d3c1f5',28)};
 const ITEMS=[
  {id:'cake',cat:'food',name:'草莓蛋糕',price:10,fill:30,msg:['好甜！吃完一起繼續加油','謝謝你～能量補滿了']},
  {id:'pud',cat:'food',name:'布丁',price:10,fill:30,msg:['軟綿綿的好好吃','布丁讓人心情變好呢']},
@@ -586,24 +629,41 @@ const ITEMS=[
  {id:'cream',cat:'wall',name:'奶油格紋',price:0},{id:'dots',cat:'wall',name:'草莓點點',price:30},{id:'mint',cat:'wall',name:'薄荷條紋',price:30},{id:'pudw',cat:'wall',name:'布丁格子',price:30},{id:'nightw',cat:'wall',name:'夜空',price:40},
  {id:'wood',cat:'floor',name:'木地板',price:0},{id:'grass',cat:'floor',name:'草地',price:25},{id:'pinkc',cat:'floor',name:'粉紅格紋',price:25},{id:'tile',cat:'floor',name:'藍白磁磚',price:25},
  {id:'sky',cat:'view',name:'藍天白雲',price:0},{id:'night',cat:'view',name:'星空夜晚',price:30},{id:'snow',cat:'view',name:'下雪天',price:30},{id:'sakura',cat:'view',name:'櫻花季',price:30},
+ {id:'ramen',cat:'food',name:'拉麵',price:12,fill:45,msg:['熱呼呼的拉麵，好滿足！']},{id:'bento',cat:'food',name:'便當',price:14,fill:50,msg:['吃飽飽，下午繼續加油']},{id:'pancake',cat:'food',name:'鬆餅',price:10,fill:30,msg:['鬆鬆軟軟，好幸福']},{id:'boba',cat:'food',name:'珍珠奶茶',price:9,fill:25,msg:['珍珠 QQ 的！']},{id:'melon',cat:'food',name:'西瓜',price:6,fill:20,msg:['好甜好消暑～']},{id:'fish',cat:'food',name:'小魚乾',price:4,fill:15,msg:['喀滋喀滋，補鈣！']},
+ {id:'sofa',cat:'furn',name:'小沙發',price:45},{id:'globe',cat:'furn',name:'地球儀',price:25},{id:'bowl',cat:'furn',name:'金魚缸',price:30},{id:'beanbag',cat:'furn',name:'懶骨頭',price:30},{id:'piano',cat:'furn',name:'小鋼琴',price:60},{id:'flamp',cat:'furn',name:'立燈',price:20},
+ {id:'trophy',cat:'furn',name:'金獎盃（稀有）',price:0,rare:1},{id:'rlamp',cat:'furn',name:'彩虹燈（稀有）',price:0,rare:1},
+ {id:'lights',cat:'wallitem',name:'彩色燈串',price:20},{id:'map',cat:'wallitem',name:'世界地圖',price:20},{id:'mirror',cat:'wallitem',name:'小鏡子',price:15},{id:'photos',cat:'wallitem',name:'照片牆',price:25},
+ {id:'rainbow',cat:'wall',name:'彩虹條紋',price:35},{id:'skyw',cat:'wall',name:'天空雲朵',price:35},{id:'tatami',cat:'floor',name:'榻榻米',price:30},{id:'carpet',cat:'floor',name:'紫色地毯',price:30},
+ {id:'sunset',cat:'view',name:'夕陽',price:35},{id:'rainbowv',cat:'view',name:'彩虹',price:40},
+ {id:'glasses',cat:'acc',name:'墨鏡',price:25},{id:'ears',cat:'acc',name:'貓耳',price:25},
  {id:'bow',cat:'acc',name:'小蝴蝶結',price:20},{id:'hat',cat:'acc',name:'聖誕帽',price:25},{id:'flower',cat:'acc',name:'小花',price:20},{id:'crown',cat:'acc',name:'皇冠',price:50}];
-const CATS={food:'食物',med:'藥品',furn:'家具',wallitem:'牆面裝飾',wall:'壁紙',floor:'地板',view:'窗景',acc:'配件'};
+const PETX={pudding:{p:60},cloud:{p:60},berry:{p:60},mochi:{p:60},mush:{p:100},cactus:{p:100},star:{ach:'s7'},snow:{ach:'t100'}};
+const MAXPET=6;
+const CATS={pet:'寵物',food:'食物',med:'藥品',furn:'家具',wallitem:'牆面裝飾',wall:'壁紙',floor:'地板',view:'窗景',acc:'配件'};
 const PERM=['wall','floor','view','acc'];
 const item=id=>ITEMS.find(i=>i.id===id);
 function viewSvg(v){const dots=(a,f)=>a.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`).join('');let c;
  if(v==='night')c='<rect width="40" height="30" fill="#2f3570"/><path fill="#fff6c9" d="M29 4h3v1h1v4h-1v1h-3v-1h2v-1h1v-2h-1v-1h-2z"/>'+dots([[5,6],[12,3],[18,10],[8,17],[23,5],[34,16],[15,21],[30,21],[3,12]],'#fff')+'<rect y="25" width="40" height="5" fill="#3d6b4a"/>';
  else if(v==='snow')c='<rect width="40" height="30" fill="#c9d9ea"/>'+dots([[4,3],[11,8],[17,2],[25,6],[33,3],[7,14],[15,17],[28,12],[36,9],[21,20],[3,21],[31,19]],'#fff')+'<rect y="24" width="40" height="6" fill="#fff"/>';
  else if(v==='sakura')c='<rect width="40" height="30" fill="#d6efff"/><rect y="25" width="40" height="5" fill="#b5e38f"/><rect x="8" y="12" width="2" height="13" fill="#8a5a33"/><path fill="#ffc2d1" d="M3 6h12v2h2v5H1v-5h2z"/>'+dots([[22,5],[27,10],[33,7],[24,16],[31,19],[19,12],[36,14]],'#ff9fb2');
+ else if(v==='sunset')c='<rect width="40" height="30" fill="#ffc79a"/><rect width="40" height="10" fill="#f9a8b8"/><rect x="16" y="16" width="8" height="8" fill="#ffe596"/><rect y="24" width="40" height="6" fill="#6f7fae"/>';
+ else if(v==='rainbowv')c='<rect width="40" height="30" fill="#d6efff"/><path fill="none" stroke="#ff9fb2" stroke-width="2" d="M4 26a16 16 0 0 1 32 0"/><path fill="none" stroke="#ffe596" stroke-width="2" d="M6 26a14 14 0 0 1 28 0"/><path fill="none" stroke="#9be07a" stroke-width="2" d="M8 26a12 12 0 0 1 24 0"/><rect y="25" width="40" height="5" fill="#b5e38f"/>';
  else c='<rect width="40" height="30" fill="#bfe6fb"/><path fill="#fff" d="M4 6h8v2h3v2H2V8h2zM22 12h7v2h3v2H20v-2h2z"/><rect y="24" width="40" height="6" fill="#9bd673"/>';
  return `<svg viewBox="0 0 40 30" preserveAspectRatio="none" shape-rendering="crispEdges">${c}<path d="M20 0v30M0 15h40" stroke="#5a3d2b" stroke-width="1.2"/></svg>`}
-function itemIcon(i){if(i.cat==='med'||i.cat==='food'||i.cat==='furn'||i.cat==='wallitem')return px(SP[i.id]);if(i.cat==='acc')return px(ACC[i.id]);if(i.cat==='view')return `<span class="sw">${viewSvg(i.id)}</span>`;return `<span class="sw" style="${SKIN[i.id]}"></span>`}
+function itemIcon(i){if(i.cat==='pet')return px(PETS[i.id].px);if(i.cat==='med'||i.cat==='food'||i.cat==='furn'||i.cat==='wallitem')return px(SP[i.id]);if(i.cat==='acc')return px(ACC[i.id]);if(i.cat==='view')return `<span class="sw">${viewSvg(i.id)}</span>`;return `<span class="sw" style="${SKIN[i.id]}"></span>`}
+function feedTo(i,k){const p=S.pets[k];if(!p||!(S.inv[i.id]>0))return;setActive(k);if(i.cat==='med'){const st=p.st;S.inv[i.id]--;st.sick=false;st.z=null;st.f=Math.max(st.f,40);st.h=Math.max(st.h,40);petSay='吃了藥，好多了！謝謝你～';commit();react();return}care(i.fill||20,5,p);S.inv[i.id]--;visiting=null;petSay=pick(i.msg);commit();scrollTo({top:0,behavior:'smooth'});react()}
+function adopt(k){if(!S.petOwn.includes(k)){toast('還沒解鎖這種夥伴');return}if(S.pets.length>=MAXPET){toast(`最多同時養 ${MAXPET} 隻`);return}const p={uid:uid(),id:k,name:'',img:null,acc:null,st:{f:80,h:80,t:Date.now(),z:null,sick:false}};S.pets.push(p);setActive(S.pets.length-1);petSay='請多指教！';petTab='partner';commit();toast(`${PETS[k].name} 加入了！`)}
+const petNameOf=p=>p.name||PETS[p.id]?.name||'夥伴';
 function petName(){return S.pet.name||PETS[S.pet.id]?.name||'夥伴'}
 function petArtOf(p){const sk=p.st&&p.st.sick?" sick":"",a=p.acc&&ACC[p.acc]?`<div class="acc ${p.acc}">${px(ACC[p.acc])}</div>`:'';return `<div class="pw${sk}">${p.img?`<img src="${esc(p.img)}" alt="">`:px(PETS[p.id].px)}${a}</div>`}
 const petArt=()=>petArtOf(S.pet);
 const PST={f:4,h:3,sick:12};
-function petTick(){const now=Date.now(),p=S.pet;if(!p.st){p.st={f:80,h:80,t:now,z:null,sick:false};return}const st=p.st,hrs=(now-st.t)/36e5;if(hrs<=0)return;const f0=st.f,h0=st.h;st.f=Math.max(0,f0-PST.f*hrs);st.h=Math.max(0,h0-PST.h*hrs);
+function petTick(){(S.pets||[S.pet]).forEach(tickOne)}
+function tickOne(p){const now=Date.now();if(!p.st){p.st={f:80,h:80,t:now,z:null,sick:false};return}const st=p.st,hrs=(now-st.t)/36e5;if(hrs<=0)return;const f0=st.f,h0=st.h;st.f=Math.max(0,f0-PST.f*hrs);st.h=Math.max(0,h0-PST.h*hrs);
  if(!st.z&&st.f===0&&st.h===0)st.z=st.t+Math.max(f0/PST.f,h0/PST.h)*36e5;if(st.z&&(st.f>0||st.h>0))st.z=null;if(st.z&&now-st.z>=PST.sick*36e5)st.sick=true;st.t=now}
-function care(f,h){petTick();const st=S.pet.st;st.f=Math.min(100,st.f+f);st.h=Math.min(100,st.h+h);if(st.f>0||st.h>0)st.z=null}
+function care(f,h,p){petTick();const st=(p||S.pet).st;st.f=Math.min(100,st.f+f);st.h=Math.min(100,st.h+h);if(st.f>0||st.h>0)st.z=null}
+function careAll(f,h){petTick();S.pets.forEach(p=>care(f,h,p))}
+function setActive(i){if(!S.pets[i])return;S.petAct=i;S.pet=S.pets[i]}
 function petStatus(){petTick();const st=S.pet.st,b=(n,v,c)=>`<div class="pst"><span>${n}</span><div class="bar"><i style="width:${Math.round(v)}%;background:${c}"></i></div><b class="px">${Math.round(v)}</b></div>`;return `<div class="pstat">${st.sick?'<div class="sickb">生病了！到背包餵「感冒藥」（商店的藥品可以買）</div>':''}${b('飽足',st.f,'repeating-linear-gradient(90deg,#f5c443 0 10px,#ffd86b 10px 20px)')}${b('開心',st.h,'repeating-linear-gradient(90deg,#ff8fab 0 10px,#ffa9c0 10px 20px)')}</div>`}
 function idleSay(){petTick();const st=S.pet.st;if(st.sick)return pick(['好難受…需要吃藥','頭暈暈的…','咳咳…想吃感冒藥']);if(st.f<25)return pick(['肚子餓了…想吃東西','咕嚕咕嚕，肚子在叫']);if(st.h<25)return pick(['有點無聊…陪我玩嘛','摸摸我好不好']);const d=today();if(mode(d)==='rest')return pick(REST);const s=stats(d);if(s.req&&s.reqDone===s.req)return '今天的必做都完成了！好好休息吧';return pick(CHEER)}
 /* ---------- 立體房間 ---------- */
@@ -623,19 +683,23 @@ const FURN3D={
  rug:(i,j)=>{const r=(n,f)=>poly([P(i+n,j+n,.3),P(i+1-n,j+n,.3),P(i+1-n,j+1-n,.3),P(i+n,j+1-n,.3)],f);return r(.04,'#ff9fb2')+r(.16,'#fffdf6')+r(.3,'#ffc2d1')},
  shelf:(i,j)=>{let o=box(i+.08,j+.1,.84,.55,0,42,C.wood);const cs=[C.red,C.blue,C.yel,C.green,C.lav];[4,18,30].forEach((z,r)=>{for(let k=0;k<5;k++)o+=box(i+.14+k*.15,j+.6,.12,.1,z,9-(k%2)*2,cs[(k+r)%5])});return o},
  bear:(i,j)=>spr(SP.bear,i+.5,j+.5,0,18),
- tree:(i,j)=>box(i+.35,j+.35,.3,.3,0,6,C.red)+spr(SP.tree,i+.5,j+.5,6,28)
+ tree:(i,j)=>box(i+.35,j+.35,.3,.3,0,6,C.red)+spr(SP.tree,i+.5,j+.5,6,28),
+ sofa:(i,j)=>spr(SP.sofa,i+.5,j+.55,0,30),globe:(i,j)=>box(i+.35,j+.35,.3,.3,0,8,C.wood)+spr(SP.globe,i+.5,j+.5,8,16),
+ bowl:(i,j)=>box(i+.3,j+.3,.4,.4,0,12,C.wood)+spr(SP.bowl,i+.5,j+.5,12,16),beanbag:(i,j)=>spr(SP.beanbag,i+.5,j+.55,0,22),
+ piano:(i,j)=>spr(SP.piano,i+.5,j+.45,0,28),flamp:(i,j)=>spr(SP.flamp,i+.5,j+.5,0,12),
+ trophy:(i,j)=>box(i+.3,j+.3,.4,.4,0,10,C.lav)+spr(SP.trophy,i+.5,j+.5,10,15),rlamp:(i,j)=>spr(SP.rlamp,i+.5,j+.5,0,16)
 };
-const WP={cream:['#fff3dc','<rect width="8" height="1" fill="#f2dcb6"/><rect width="1" height="8" fill="#f2dcb6"/>'],dots:['#ffd9e3','<rect x="3" y="3" width="2" height="2" fill="#fff"/>'],mint:['#e9f8eb','<rect width="4" height="8" fill="#d4f0d8"/>'],pudw:['#fff3c4','<rect width="4" height="4" fill="#ffe58a"/><rect x="4" y="4" width="4" height="4" fill="#ffe58a"/>'],nightw:['#3a3f7a','<rect x="2" y="2" width="1" height="1" fill="#fff6c9"/><rect x="6" y="5" width="1" height="1" fill="#fff"/>']};
-const FL={wood:['#dcaa70','#d09a5c'],grass:['#9bd673','#8dcc64'],pinkc:['#fffdf6','#ffc2d1'],tile:['#fffdf6','#cdeafc']};
+const WP={rainbow:['#ffe1e1','<rect width="2" height="8" fill="#ffc2d1"/><rect x="2" width="2" height="8" fill="#ffe596"/><rect x="4" width="2" height="8" fill="#d4f0b4"/><rect x="6" width="2" height="8" fill="#cdeafc"/>'],skyw:['#cdeafc','<rect x="2" y="3" width="3" height="2" fill="#fff"/>'],cream:['#fff3dc','<rect width="8" height="1" fill="#f2dcb6"/><rect width="1" height="8" fill="#f2dcb6"/>'],dots:['#ffd9e3','<rect x="3" y="3" width="2" height="2" fill="#fff"/>'],mint:['#e9f8eb','<rect width="4" height="8" fill="#d4f0d8"/>'],pudw:['#fff3c4','<rect width="4" height="4" fill="#ffe58a"/><rect x="4" y="4" width="4" height="4" fill="#ffe58a"/>'],nightw:['#3a3f7a','<rect x="2" y="2" width="1" height="1" fill="#fff6c9"/><rect x="6" y="5" width="1" height="1" fill="#fff"/>']};
+const FL={tatami:['#d9e3a6','#cfdc98'],carpet:['#e6dafc','#d8c8f7'],wood:['#dcaa70','#d09a5c'],grass:['#9bd673','#8dcc64'],pinkc:['#fffdf6','#ffc2d1'],tile:['#fffdf6','#cdeafc']};
 const WR=[0,1,4,5];
 function petG(p,x,y){const w=34,[sx,sy]=P(x,y,0);let o;
  if(p.img){o=`<image href="${esc(p.img)}" x="${sx-w/2}" y="${sy-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/>`;}
  else{const rows=PETS[p.id].px,h=w*rows.length/14;o=px(rows).replace('<svg ',`<svg x="${(sx-w/2).toFixed(1)}" y="${(sy-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" `);
-  if(p.acc&&ACC[p.acc]){const A=ACC[p.acc],cols=Math.max(...A.map(r=>r.length)),[fw,cx,ty]=p.acc==='flower'?[.3,.72,-.12]:p.acc==='bow'?[.4,.26,-.1]:[.46,.5,-.26],aw=w*fw,ah=aw*A.length/cols;o+=px(A).replace('<svg ',`<svg x="${(sx-w/2+w*cx-aw/2).toFixed(1)}" y="${(sy-h+h*ty).toFixed(1)}" width="${aw.toFixed(1)}" height="${ah.toFixed(1)}" `)}}
+  if(p.acc&&ACC[p.acc]){const A=ACC[p.acc],cols=Math.max(...A.map(r=>r.length)),[fw,cx,ty]=p.acc==='flower'?[.3,.72,-.12]:p.acc==='bow'?[.4,.26,-.1]:p.acc==='glasses'?[.62,.5,.36]:p.acc==='ears'?[.7,.5,-.12]:[.46,.5,-.26],aw=w*fw,ah=aw*A.length/cols;o+=px(A).replace('<svg ',`<svg x="${(sx-w/2+w*cx-aw/2).toFixed(1)}" y="${(sy-h+h*ty).toFixed(1)}" width="${aw.toFixed(1)}" height="${ah.toFixed(1)}" `)}}
  return `<ellipse cx="${sx}" cy="${sy}" rx="13" ry="4" fill="rgba(90,61,43,.18)"/><g class="bob${p.st&&p.st.sick?" sick":""}">${o}</g>`}
-function petSpots(r,n){const busy=k=>r.items[k]&&r.items[k]!=='rug';return [[3,4],[4,3],[2,4],[4,2],[3,3],[1,4],[4,1],[5,5],[2,2],[5,3]].filter(([x,y])=>!busy(`f-${x}-${y}`)).slice(0,n)}
+function petSpots(r,n){const busy=k=>r.items[k]&&r.items[k]!=='rug';return [[3,4],[1,3],[4,1],[5,4],[2,1],[4,5],[3,2],[1,5],[5,2],[2,3]].filter(([x,y])=>!busy(`f-${x}-${y}`)).slice(0,n)}
 let isoN=0;
-function isoRoom(r,pets,deco){const id='iso'+(++isoN),wp=WP[r.wall]||WP.cream,fl=FL[r.floor]||FL.wood;let o='';
+function isoRoom(r,pets,deco,pick){const id='iso'+(++isoN),wp=WP[r.wall]||WP.cream,fl=FL[r.floor]||FL.wood;let o='';
  const pat=(n,sk)=>`<pattern id="${id}${n}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(${sk})"><rect width="8" height="8" fill="${wp[0]}"/>${wp[1]}</pattern>`;
  o+=`<defs>${pat('l',-26.565)}${pat('r',26.565)}</defs>`;
  o+=poly([P(-.25,N,0),P(N,N,0),P(N,N,-9),P(-.25,N,-9)],'#cf9a5e')+poly([P(N,-.25,0),P(N,N,0),P(N,N,-9),P(N,-.25,-9)],'#b98349');
@@ -647,7 +711,7 @@ function isoRoom(r,pets,deco){const id='iso'+(++isoN),wp=WP[r.wall]||WP.cream,fl
  {const fr=1.8,s=TW*fr/40,d=s*1.8,[e,f]=P(3-fr/2,0,58+15*d);o+=`<g transform="matrix(${s} ${s/2} 0 ${d} ${e.toFixed(1)} ${f.toFixed(1)})">${viewSvg(r.view).replace('<svg ','<svg width="40" height="30" ')}<rect x="-1" y="-1" width="42" height="32" fill="none" stroke="#5a3d2b" stroke-width="2"/><rect x="-3" y="31" width="46" height="3" fill="#fffdf6" stroke="#5a3d2b" stroke-width="1"/></g>`}
  Object.entries(r.items).forEach(([k,iid])=>{const m=k.match(/^w([lr])-(\d)$/);if(!m||!SP[iid])return;const rows=SP[iid],cols=Math.max(...rows.map(x=>x.length)),fr=.9,s=TW*fr/cols,d=s*1.25,zt=(iid==='garland'?84:56)+rows.length*d/2,kk=+m[2],[e,f]=m[1]==='l'?P(0,kk+.5+fr/2,zt):P(kk+.5-fr/2,0,zt);o+=`<g transform="matrix(${s} ${m[1]==='l'?-s/2:s/2} 0 ${d} ${e.toFixed(1)} ${f.toFixed(1)})">${pxr(rows)}</g>`});
  const objs=[];Object.entries(r.items).forEach(([k,iid])=>{const m=k.match(/^f-(\d)-(\d)$/);if(m&&FURN3D[iid])objs.push({d:+m[1]+ +m[2]-(iid==='rug'?20:0),s:FURN3D[iid](+m[1],+m[2])})});
- petSpots(r,pets.length).forEach(([x,y],n)=>objs.push({d:x+y+.5,s:petG(pets[n],x+.5,y+.5)}));
+ petSpots(r,pets.length).forEach(([x,y],n)=>objs.push({d:x+y+.5,s:pick?`<g data-act="petPick" data-k="${n}" style="cursor:pointer">${petG(pets[n],x+.5,y+.5)}</g>`:petG(pets[n],x+.5,y+.5)}));
  objs.sort((a,b)=>a.d-b.d).forEach(x=>o+=x.s);
  if(deco){const hit=(a,k,lab)=>`<polygon class="hit ${r.items[k]?'busy':''}" data-act="slot" data-k="${k}" points="${pts(a)}" role="button" aria-label="${lab}"/>`;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++)o+=hit([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],`f-${i}-${j}`,`地板 ${i+1}-${j+1}`);
@@ -662,7 +726,7 @@ const CARDS={
  hello:{t:'日期與模式',f(){const d=new Date();return `<div class="card hello"><div class="muted" style="color:var(--ink)">${esc(S.nick)}，${d.getHours()<11?'早安':d.getHours()<18?'午安':'晚安'}～</div><div class="d">${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</div>${holTag(today())}<div class="modes">${Object.entries(MODES).map(([k,v])=>`<button data-act="mode" data-m="${k}" class="${mode(today())===k?'on':''}">${v}模式</button>`).join('')}</div></div>`}},
  cls:{t:'今日課程',f(){const d=today(),cs=classesOn(d),off=!cs.length&&normalCls(d).length;return `<div class="card"><h2>今日課程<span class="r"><button class="sm" data-act="clsSet">課表設定</button></span></h2>${cs.length?`<ul class="clist">${cs.map(c=>`<li style="--c:${ccol(c)}"><span class="px">${c.start}<small>${c.end}</small></span><b>${esc(c.name)}</b>${c.room?`<span class="chip" style="--c:#fff">${esc(c.room)}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${off?`今天停課${HOL[d]&&HOL[d].off?`（${esc(HOL[d].name)}）`:''}，好好休息～`:'今天沒有課'}</p>`}</div>`}},
  count:{t:'考試倒數',f(){const t=today(),up=exams().filter(e=>e.date>=t);if(!up.length)return `<div class="card cd"><h2>下一次考試</h2><p class="muted">還沒有設定考試，可在設定或行事曆新增。</p></div>`;const n=up[0],dd=Math.round((parse(n.date)-parse(t))/864e5);return `<div class="card cd"><h2>下一次考試<span class="r">${esc(n.name)}・${n.date.slice(5).replace('-','/')} ${n.time}</span></h2><div class="row"><span class="n">${dd||'TODAY'}</span><b>${dd?'天':'就是今天，加油！'}</b></div><ul>${up.slice(1,4).map(e=>`<li><span>${esc(e.name)}</span><span>${e.date.slice(5).replace('-','/')}・剩 ${Math.round((parse(e.date)-parse(t))/864e5)} 天</span></li>`).join('')}</ul></div>`}},
- prog:{t:'當日進度',f(){const d=today(),s=stats(d),cur=dayT(d).find(x=>!x.done&&!x.skip&&(x.req||mode(d)!=='easy'));const pct=s.req?Math.round(s.reqDone/s.req*100):0;return `<div class="card prog"><h2>當日進度<span class="big">${s.reqDone} / ${s.req}</span></h2>${(()=>{const n=streak();return n?`<p class="streak">${px(FLAME)}連續完成 ${n} 天${n%7?`・再 ${7-n%7} 天加送 ${S.cfg.streakStar} ★`:''}</p>`:''})()}<div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>必做完成 ${pct}%・選做 ${s.optDone}/${s.opt}</span></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">目前任務・${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:`<div class="now">今天的任務都處理完了，辛苦了！</div>`}</div>`}},
+ prog:{t:'當日進度',f(){const d=today(),s=stats(d),cur=dayT(d).find(x=>!x.done&&!x.skip&&(x.req||mode(d)!=='easy'));const pct=s.req?Math.round(s.reqDone/s.req*100):0;return `<div class="card prog"><h2>當日進度<span class="big">${s.reqDone} / ${s.req}</span></h2>${dayDone(d)===true&&!S.box[d]?`<button class="btn pk boxbtn" data-act="openBox">${px(SP.box)}開驚喜禮物盒</button>`:S.box[d]?`<p class="muted" style="margin:-4px 0 8px">今天的禮物盒開過了</p>`:''}${(()=>{const n=streak();return n?`<p class="streak">${px(FLAME)}連續完成 ${n} 天${n%7?`・再 ${7-n%7} 天加送 ${S.cfg.streakStar} ★`:''}</p>`:''})()}<div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>必做完成 ${pct}%・選做 ${s.optDone}/${s.opt}</span></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">目前任務・${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:`<div class="now">今天的任務都處理完了，辛苦了！</div>`}</div>`}},
  water:{t:'喝水',f(){const d=today(),g=S.water.goal,n=Math.min(S.water.log[d]||0,g);return `<div class="card wcard"><h2>喝水<span class="r px" style="font-size:22px">${n}/${g}</span></h2><div class="cups">${Array.from({length:g},(_,i)=>px(i<n?CUP1:CUP0)).join('')}</div>${n<g?`<button class="btn bl" style="width:100%" data-act="drink">喝下第 ${n+1} 杯</button>`:`<p class="wdone">今天的水喝夠了！+${S.water.got[d]||0} ★</p>`}${n?'<button class="sm" data-act="undrink" style="margin-top:8px">少記一杯</button>':''}</div>`}},
  tasks:{t:'今日任務清單',f(){const d=today(),m=mode(d);let ts=dayT(d);const hid=m==='easy'?ts.filter(t=>!t.req&&!t.done).length:0;if(m==='easy')ts=ts.filter(t=>t.req||t.done);return `<div class="card"><h2>今日任務<span class="r"><button class="btn" style="min-height:36px;padding:4px 12px" data-act="addTask" data-date="${d}">＋ 新增</button></span></h2>${m==='rest'?`<div class="restnote">休息模式：今天不計入完成率，想讀一點也可以照常打卡。</div>`:''}${m==='easy'&&hid?`<div class="restnote" style="background:var(--lav);border-color:var(--lav2)">輕鬆模式：已收起 ${hid} 項選做任務。</div>`:''}<ul class="tasks">${waterRow(d)}${ts.map(t=>taskRow(t,d)).join('')}</ul>${ts.length?'':'<p class="muted" style="margin:8px 0 0">今天還沒有學習任務</p>'}</div>`}},
  leis:{t:'休閒時光',f(){return `<div class="card leis"><h2>休閒時光</h2><p style="margin:0 90px 6px 0">${S.leisure.start}–${S.leisure.end}<br>${esc(S.leisure.note)}</p><button class="btn" style="min-height:36px;padding:4px 12px;background:#fff" data-act="leisure">設定休閒時間</button><div class="leis-pet pet">${petArt()}</div></div>`}},
@@ -678,8 +742,16 @@ const homeCols=()=>matchMedia('(min-width:900px)').matches?4:2;
 function fitAuto(){document.querySelectorAll('#home .slot').forEach(x=>{const c=x.querySelector('.card'),ci=c.querySelector('.ci');if(!ci)return;const base=Math.max(.7,Math.min(1,x.clientWidth/330));
  if(!x.classList.contains('fix')){ci.style.zoom=base;const n=Math.max(2,Math.ceil((c.offsetHeight+17)/32));SPAN[x.dataset.k]=n;x.style.gridRow=`span ${n}`;return}
  const fits=z=>{ci.style.zoom=z;return c.scrollHeight<=c.clientHeight+1&&c.scrollWidth<=c.clientWidth+1};let lo=.6,hi=Math.min(1.4,base*1.4);if(fits(hi))return;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}fits(lo)})}
+function openBox(){const d=today();if(S.box[d]||dayDone(d)!==true)return;const r=Math.random();let res,icon,txt;
+ if(r<.55){const n=5+Math.floor(Math.random()*16);give(n);res={t:'star',n};icon=px(ACC.star);txt=`${n} 顆星星`}
+ else if(r<.85){const fs=ITEMS.filter(i=>i.cat==='food'),i=fs[Math.floor(Math.random()*fs.length)],n=1+Math.floor(Math.random()*2);S.inv[i.id]=(S.inv[i.id]||0)+n;res={t:'item',id:i.id,n};icon=px(SP[i.id]);txt=`${i.name} ×${n}`}
+ else if(r<.96){const fs=ITEMS.filter(i=>(i.cat==='furn'||i.cat==='wallitem')&&!i.rare),i=fs[Math.floor(Math.random()*fs.length)];S.inv[i.id]=(S.inv[i.id]||0)+1;res={t:'item',id:i.id,n:1};icon=px(SP[i.id]);txt=`${i.name}`}
+ else{const i=item(Math.random()<.5?'trophy':'rlamp');S.inv[i.id]=(S.inv[i.id]||0)+1;res={t:'item',id:i.id,n:1,rare:1};icon=px(SP[i.id]);txt=`稀有家具「${i.name}」！`}
+ S.box[d]=res;careAll(0,10);commit();modal(`<h2>驚喜禮物盒</h2><div class="boxo">${icon}<p>打開了…是 <b>${esc(txt)}</b>！</p></div><p class="muted">東西已放進背包，明天完成必做還能再開一盒。</p><button class="btn pk" data-close style="width:100%">好開心！</button>`,()=>{})}
 function weekPopup(){const m=monOf(today());if(S.reviewSeen===m)return;const last=addD(m,-7),w=weekStats(last);S.reviewSeen=m;save();if(!w.req&&!w.opt&&!w.water)return;setTimeout(()=>modal(`<h2>上週回顧</h2>${weekHTML(last)}<button class="btn pk" data-close style="width:100%;margin-top:14px">新的一週也一起加油！</button>`,()=>{}),600)}
+function dailyLogin(){const d=today();if(S.login[d]||!S.cfg.loginStar)return;S.login[d]=1;give(S.cfg.loginStar);save();setTimeout(()=>toast(`每日登入 +${S.cfg.loginStar} ★`),900)}
 function renderToday(){
+ dailyLogin();
  if(!$('#modal').classList.contains('on'))weekPopup();
  needHol(new Date().getFullYear());
  const h=S.home,C=homeCols(),Lk=C>=4?'d':'m',sz=(h.sz||(h.sz={d:{},m:{}}))[Lk];
@@ -735,9 +807,9 @@ function renderStudy(){
 let petTab='shop',shopCat='food',deco=false,decoPick=null,visiting=null,playing=false;
 const card=(i,extra)=>`<div class="itm2 ${extra||''}">${itemIcon(i)}<b>${i.name}</b>`;
 const PANELS={
- shop(){return `<div class="tabs" style="margin-bottom:12px">${Object.entries(CATS).map(([k,v])=>`<button class="tab ${shopCat===k?'on':''}" data-act="shopCat" data-k="${k}">${v}</button>`).join('')}</div><div class="items">${ITEMS.filter(i=>i.cat===shopCat).map(i=>{const own=PERM.includes(i.cat)&&S.owned.includes(i.id);return card(i)+(own?'<small>已擁有</small>':`<button class="btn yl" data-act="buy" data-k="${i.id}">★ ${i.price}</button>`)+(PERM.includes(i.cat)?'':`<small>背包 ${S.inv[i.id]||0}</small>`)+'</div>'}).join('')}</div><p class="muted" style="margin:12px 0 0">每完成一項學習任務 +${S.cfg.taskStar} 顆星星，每天喝滿水 +${S.cfg.waterStar} 顆，星星可以在這裡買東西。</p>`},
+ shop(){return `<div class="tabs" style="margin-bottom:12px">${Object.entries(CATS).map(([k,v])=>`<button class="tab ${shopCat===k?'on':''}" data-act="shopCat" data-k="${k}">${v}</button>`).join('')}</div><div class="items">${(shopCat==='pet'?Object.keys(PETS).map(k=>({id:k,cat:'pet',name:PETS[k].name})):ITEMS.filter(i=>i.cat===shopCat&&!i.rare)).map(i=>{const own=PERM.includes(i.cat)&&S.owned.includes(i.id);if(i.cat==='pet'){const x=PETX[i.id]||{},has=S.petOwn.includes(i.id);return card(i)+(has?`<button class="btn gn" data-act="adopt" data-k="${i.id}">領養一隻</button>`:x.ach?`<small>成就「${ACH.find(a=>a.id===x.ach).n}」解鎖</small>`:`<button class="btn yl" data-act="buyPet" data-k="${i.id}">★ ${x.p}</button>`)+'</div>'}return card(i)+(i.fill?`<small class="fill">+${i.fill} 飽足</small>`:'')+(own?'<small>已擁有</small>':`<button class="btn yl" data-act="buy" data-k="${i.id}">★ ${i.price}</button>`)+(PERM.includes(i.cat)?'':`<small>背包 ${S.inv[i.id]||0}</small>`)+'</div>'}).join('')}</div><p class="muted" style="margin:12px 0 0">賺星星：任務 +${S.cfg.taskStar}（選做再 +${S.cfg.optStar}）、必做全完成 +${S.cfg.allStar}、喝滿水 +${S.cfg.waterStar}、科目待辦 +${S.cfg.todoStar}、每日登入 +${S.cfg.loginStar}、連續 7 天 +${S.cfg.streakStar}，還有成就和每日禮物盒。</p>`},
  bag(){const has=c=>ITEMS.filter(i=>i.cat===c&&(S.inv[i.id]||0)>0),own=c=>ITEMS.filter(i=>i.cat===c&&S.owned.includes(i.id));const placed=Object.keys(S.room.items).length;
-  const food=has('food').map(i=>card(i)+`<small>×${S.inv[i.id]}</small><button class="btn pk" data-act="feed" data-k="${i.id}">餵食</button></div>`).join('');
+  const food=has('food').map(i=>card(i)+`<small class="fill">+${i.fill||20} 飽足</small><small>×${S.inv[i.id]}</small><button class="btn pk" data-act="feed" data-k="${i.id}">餵食</button></div>`).join('');
   const furn=[...has('furn'),...has('wallitem')].map(i=>card(i)+`<small>×${S.inv[i.id]}</small></div>`).join('');
   const skins=['wall','floor','view'].flatMap(c=>own(c)).map(i=>{const on=S.room[i.cat]===i.id;return card(i,on?'use':'')+`<small>${CATS[i.cat]}</small>${on?'<small>使用中</small>':`<button class="btn" data-act="use" data-k="${i.id}">套用</button>`}</div>`}).join('');
   const acc=own('acc').map(i=>{const on=S.pet.acc===i.id;return card(i,on?'use':'')+`<button class="btn" data-act="use" data-k="${i.id}">${on?'取下':'配戴'}</button></div>`}).join('');
@@ -747,12 +819,14 @@ const PANELS={
   <form class="row" id="addF" style="margin:14px 0 6px"><input type="text" id="addIn" maxlength="6" autocomplete="off" placeholder="輸入好友的 6 碼代碼" style="flex:1;text-transform:uppercase"><button class="btn pk">加好友</button></form>
   ${user?'':`<p class="restnote">${sb?'登入帳號後才能加好友、拜訪好友房間。':'還沒設定雲端同步，好友功能無法使用。'}${sb?' <button class="sm" data-act="login">登入</button>':''}</p>`}
   <ul class="flist">${FR.map(f=>`<li>${petArtOf(f.pet)}<div><b>${esc(f.name)}</b><div class="muted">今天必做 ${f.prog.done}/${f.prog.req}・你送過 ${f.got} 份禮物</div></div><button class="btn gn" data-act="visit" data-k="${f.code}">拜訪</button><button class="x" data-act="unfriend" data-k="${f.code}" aria-label="刪除好友">×</button></li>`).join('')||'<li class="muted">還沒有好友</li>'}</ul>`},
- partner(){return `<div class="pets">${Object.entries(PETS).map(([k,p])=>`<button class="petc ${S.pet.id===k&&!S.pet.img?'on':''}" data-act="petSel" data-p="${k}">${px(p.px)}${p.name}</button>`).join('')}</div><div class="f" style="margin-top:14px"><label>夥伴暱稱<input type="text" id="petName" value="${esc(S.pet.name)}" placeholder="${esc(PETS[S.pet.id].name)}"></label><label>替換成自己的角色圖片<input type="file" id="petImg" accept="image/*"></label>${S.pet.img?'<button class="btn" data-act="petReset">恢復原本角色</button>':''}</div>`}
+ partner(){petTick();return `<h3 class="sec">我的寵物（${S.pets.length}/${MAXPET}）<small class="muted">點房間裡的寵物也能切換主夥伴</small></h3><div class="mypets">${S.pets.map((p,k)=>{const st=p.st||{f:0,h:0},bar=(v,c)=>`<div class="bar"><i style="width:${Math.round(v)}%;background:${c}"></i></div>`;return `<div class="mypet ${k===S.petAct?'on':''}">${petArtOf(p)}<div><b>${esc(petNameOf(p))}</b>${k===S.petAct?'<span class="chip" style="--c:var(--yel)">主夥伴</span>':''}${st.sick?'<span class="chip" style="--c:#e3f0ff">生病</span>':''}<div class="pst"><span>飽足</span>${bar(st.f,'#f5c443')}<b class="px">${Math.round(st.f)}</b></div><div class="pst"><span>開心</span>${bar(st.h,'#ff8fab')}<b class="px">${Math.round(st.h)}</b></div><div class="row" style="gap:6px;margin-top:6px">${k===S.petAct?'':`<button class="sm" data-act="petMain" data-k="${k}">設為主夥伴</button>`}<button class="sm" data-act="petRename" data-k="${k}">改名</button>${S.pets.length>1?`<button class="sm" data-act="petBye" data-k="${k}">回寵物村</button>`:''}</div></div></div>`}).join('')}</div>
+  <h3 class="sec">領養新夥伴</h3><div class="pets">${Object.entries(PETS).map(([k,p])=>{const has=S.petOwn.includes(k),x=PETX[k]||{};return `<button class="petc ${has?'':'lock'}" data-act="${has?'adopt':'shopPet'}" data-k="${k}">${px(p.px)}${p.name}<small>${has?'領養':x.ach?'成就解鎖':`★ ${x.p}`}</small></button>`}).join('')}</div>
+  <div class="f" style="margin-top:14px"><label>替換主夥伴的圖片<input type="file" id="petImg" accept="image/*"></label>${S.pet.img?'<button class="btn" data-act="petReset">恢復原本角色</button>':''}</div>`}
 };
 const curF=()=>FR.find(x=>x.code===visiting);
 function renderPet(){
  let top;
- top=`<div class="card"><h2>${esc(petName())} 的房間<span class="r">星星 <b class="px">${S.stars}</b></span></h2><div class="isowrap sm" data-act="enterRoom" role="button" tabindex="0" aria-label="進入房間">${isoRoom(S.room,[S.pet],false)}<div class="say">${esc(petSay||idleSay())}</div><div class="hearts"></div></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn yl" data-act="enterRoom">進入房間・佈置</button><button class="btn" data-act="pat">摸摸頭</button></div>${petStatus()}</div>`;
+ top=`<div class="card"><h2>${esc(petName())} 的房間<span class="r">星星 <b class="px">${S.stars}</b></span></h2><div class="isowrap sm" data-act="enterRoom" role="button" tabindex="0" aria-label="進入房間">${isoRoom(S.room,S.pets,false)}<div class="say">${esc(petSay||idleSay())}</div><div class="hearts"></div></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn yl" data-act="enterRoom">進入房間・佈置</button><button class="btn" data-act="pat">摸摸頭</button></div>${petStatus()}</div>`;
  const tabs=[['shop','商店'],['bag','背包'],['friends','好友'],['partner','夥伴']];
  $('#v-pet').innerHTML=top+`<div class="card" style="margin-top:20px"><div class="tabs" style="margin-bottom:14px">${tabs.map(([k,v])=>`<button class="tab ${petTab===k?'on':''}" data-act="petTab" data-t="${k}">${v}</button>`).join('')}</div>${PANELS[petTab]()}</div>`;
 }
@@ -769,9 +843,9 @@ function friendStudy(f){const sh=f.share;if(!sh)return `<div class="card fst"><h
  else if(fTab==='todo'){const g=[...new Set(sh.todos.map(x=>x.subj))];b=g.map(n=>`<h3 class="sec">${esc(n)}</h3><ul class="flt">${sh.todos.filter(x=>x.subj===n).map(x=>`<li class="${x.done?'d':''}"><span class="ck2">${x.done?'☑':'☐'}</span><span>${esc(x.text)}</span></li>`).join('')}</ul>`).join('')||'<p class="muted">沒有待辦</p>'}
  else{b=sh.exams.length?`<ul class="clist">${sh.exams.map(e=>`<li style="--c:var(--yel)"><span class="px">${e.date.slice(5).replace('-','/')}<small>${e.time}</small></span><b>${esc(e.name)}</b><span class="chip" style="--c:#fff">剩 ${Math.round((parse(e.date)-parse(t))/864e5)} 天</span></li>`).join('')}</ul>`:'<p class="muted">沒有之後的考試</p>'}
  const at=new Date(sh.at||0);return `<div class="card fst"><h2>${esc(f.name)} 的學習<span class="r muted">更新於 ${at.getMonth()+1}/${at.getDate()} ${pad(at.getHours())}:${pad(at.getMinutes())}</span></h2><div class="tabs" style="margin-bottom:6px">${tabs.map(([k,v])=>`<button class="tab ${fTab===k?'on':''}" data-act="fTab" data-k="${k}">${v}</button>`).join('')}</div>${b}</div>`}
-function renderRoom(){const f=visiting&&curF(),r=f?f.room:S.room,pets=f?(playing?[f.pet,S.pet]:[f.pet]):[S.pet],say=petSay||(f?`歡迎來玩！我是${PETS[f.pet.id].name}`:idleSay());let dr='';
+function renderRoom(){const f=visiting&&curF(),r=f?f.room:S.room,pets=f?((f.room.petList&&f.room.petList.length?f.room.petList:[f.pet]).concat(playing?[S.pet]:[])):S.pets,say=petSay||(f?`歡迎來玩！我是${PETS[f.pet.id].name}`:idleSay());let dr='';
  if(!f&&deco){const list=ITEMS.filter(i=>i.cat===decoCat&&(S.inv[i.id]||0)>0);dr=`<div class="card" style="margin-top:16px"><div class="tabs" style="margin-bottom:10px"><button class="tab ${decoCat==='furn'?'on':''}" data-act="decoCat" data-k="furn">地板家具</button><button class="tab ${decoCat==='wallitem'?'on':''}" data-act="decoCat" data-k="wallitem">牆面裝飾</button></div><p class="muted" style="margin:0 0 8px">${decoCat==='furn'?'選一件家具，再點地板上的虛線格子擺上去':'選一件裝飾，再點牆上的虛線框掛上去'}；點已經擺好的東西會收回背包。</p><div class="row">${list.map(i=>`<button class="itm ${decoPick===i.id?'on':''}" data-act="decoPick" data-k="${i.id}">${px(SP[i.id])}${i.name} ×${S.inv[i.id]}</button>`).join('')||'<span class="muted">背包裡沒有，先到商店買吧</span>'}</div></div>`}
- $('#v-room').innerHTML=`<div class="roomtop"><button class="btn" data-act="roomBack">‹ 返回</button><h2>${esc(f?f.name:petName())} 的房間</h2>${f?'':`<span class="chip" style="--c:var(--yel)">★ ${S.stars}</span>`}</div><div class="isowrap">${isoRoom(r,pets,!f&&deco)}<div class="say">${esc(say)}</div><div class="hearts"></div></div>${f?'':`<div style="max-width:760px;margin:0 auto">${petStatus()}</div>`}${f?`<p class="muted" style="text-align:center;margin:10px 0 0">${esc(f.name)} 今天必做完成 ${f.prog.done}/${f.prog.req}</p>`:''}<div class="row" style="justify-content:center;margin-top:12px">${f?`<button class="btn pk" data-act="fGift">送禮物</button><button class="btn gn" data-act="fPlay">${playing?'再玩一次':'寵物一起玩'}</button>`+'</div>'+friendStudy(f)+'<div>':`<button class="btn ${deco?'gn':'yl'}" data-act="deco">${deco?'完成佈置':'佈置房間'}</button><button class="btn" data-act="pat">摸摸頭</button><button class="btn" data-act="goBag">換壁紙・地板・窗景</button>`}</div>${dr}`}
+ $('#v-room').innerHTML=`<div class="roomtop"><button class="btn" data-act="roomBack">‹ 返回</button><h2>${esc(f?f.name:petName())} 的房間</h2>${f?'':`<span class="chip" style="--c:var(--yel)">★ ${S.stars}</span>`}</div><div class="isowrap">${isoRoom(r,pets,!f&&deco,!f&&!deco)}<div class="say">${esc(say)}</div><div class="hearts"></div></div>${f?'':`<div style="max-width:760px;margin:0 auto">${petStatus()}</div>`}${f?`<p class="muted" style="text-align:center;margin:10px 0 0">${esc(f.name)} 今天必做完成 ${f.prog.done}/${f.prog.req}</p>`:''}<div class="row" style="justify-content:center;margin-top:12px">${f?`<button class="btn pk" data-act="fGift">送禮物</button><button class="btn gn" data-act="fPlay">${playing?'再玩一次':'寵物一起玩'}</button>`+'</div>'+friendStudy(f)+'<div>':`<button class="btn ${deco?'gn':'yl'}" data-act="deco">${deco?'完成佈置':'佈置房間'}</button><button class="btn" data-act="pat">摸摸頭</button><button class="btn" data-act="goBag">換壁紙・地板・窗景</button>`}</div>${dr}`}
 function hearts(){const h=$('.view.on .hearts');if(!h)return;for(let i=0;i<6;i++){const e=document.createElement('i');e.style.left=(35+Math.random()*30)+'%';e.style.top=(50+Math.random()*20)+'%';e.style.animationDelay=i*0.12+'s';e.innerHTML=px(ACC.heart);h.appendChild(e);setTimeout(()=>e.remove(),2000)}}
 function react(){document.querySelectorAll('.view.on .iso').forEach(p=>{p.classList.add('hop');setTimeout(()=>p.classList.remove('hop'),1100)});hearts()}
 async function addFriend(code){code=(code||'').toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){toast('代碼是 6 碼英文或數字');return}if(code===S.me.code){toast('這是你自己的代碼喔');return}
@@ -785,7 +859,7 @@ function renderLog(){
  const days=[...new Set([...Object.keys(S.tasks).filter(d=>S.tasks[d].length),...Object.keys(S.water.log).filter(d=>S.water.log[d])])].filter(d=>d<=today()).sort().reverse();
  let rq=0,rd=0,tm=0;days.forEach(d=>{if(mode(d)==='rest')return;const s=stats(d);rq+=s.req;rd+=s.reqDone});Object.values(S.tasks).flat().forEach(t=>tm+=el(t));
  const done=Object.values(S.tasks).flat().filter(t=>t.done).length;
- const tm0=monOf(today());$('#v-log').innerHTML=`<div class="card" style="margin-bottom:20px"><h2>每週回顧<span class="r"><span class="tabs"><button class="tab ${revW==='last'?'on':''}" data-act="revW" data-k="last">上週</button><button class="tab ${revW==='this'?'on':''}" data-act="revW" data-k="this">本週</button></span></span></h2>${weekHTML(revW==='last'?addD(tm0,-7):tm0)}</div><div class="sum"><div class="card"><b>${S.earned}</b>累計獲得星星</div><div class="card"><b>${rq?Math.round(rd/rq*100):0}%</b>必做完成率</div><div class="card"><b>${days.filter(d=>dayT(d).some(t=>t.done)).length}</b>打卡天數</div><div class="card"><b>${done}</b>完成任務</div></div>
+ const tm0=monOf(today()),achN=Object.keys(S.ach).length;$('#v-log').innerHTML=`<div class="card" style="margin-bottom:20px"><h2>成就徽章<span class="r">${achN} / ${ACH.length}</span></h2><div class="achs">${ACH.map(a=>{const ok=S.ach[a.id],v=Math.min(a.c(),a.g);return `<div class="ach ${ok?'on':''}">${px(SP.medal)}<b>${a.n}</b><small>${a.d}</small><small>${ok?`已解鎖 ${ok.slice(5).replace('-','/')}`:`${v}/${a.g}`}・+${a.s} ★${a.pet?`・送「${PETS[a.pet].name}」`:''}</small></div>`}).join('')}</div></div><div class="card" style="margin-bottom:20px"><h2>每週回顧<span class="r"><span class="tabs"><button class="tab ${revW==='last'?'on':''}" data-act="revW" data-k="last">上週</button><button class="tab ${revW==='this'?'on':''}" data-act="revW" data-k="this">本週</button></span></span></h2>${weekHTML(revW==='last'?addD(tm0,-7):tm0)}</div><div class="sum"><div class="card"><b>${S.earned}</b>累計獲得星星</div><div class="card"><b>${rq?Math.round(rd/rq*100):0}%</b>必做完成率</div><div class="card"><b>${days.filter(d=>dayT(d).some(t=>t.done)).length}</b>打卡天數</div><div class="card"><b>${done}</b>完成任務</div></div>
  <div class="card"><h2>每日學習紀錄</h2><ul class="logl">${days.map(d=>{const s=stats(d),r=mode(d)==='rest';return `<li><div class="dt"><b>${d.slice(5).replace('-','/')}</b><small>星期${WD[parse(d).getDay()]}${mode(d)!=='normal'?`<span class="mtag">${MODES[mode(d)]}</span>`:''}</small></div><div><div class="bar"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div><div class="ln">必做 ${s.reqDone}/${s.req}・選做 ${s.optDone}/${s.opt}・喝水 ${Math.min(S.water.log[d]||0,S.water.goal)}/${S.water.goal}${s.optSkip?`（跳過 ${s.optSkip}）`:''}${r?'・休息日不計完成率':''}</div></div><div class="st">+${S.starLog[d]||0} ★</div></li>`}).join('')||'<li class="muted">還沒有紀錄</li>'}</ul></div>`;
 }
 
@@ -794,7 +868,7 @@ function renderMini(el){el=el||$('#mini');const d=today(),s=stats(d),cur=dayT(d)
  el.innerHTML=`<div class="card prog"><div class="minipet"><div style="width:64px">${petArt()}</div><div style="flex:1"><b>${s.reqDone}/${s.req}</b> 必做完成<div class="bar" style="margin-top:4px"><i style="width:${s.req?s.reqDone/s.req*100:0}%"></i></div></div></div>${cur?`<div class="now" data-id="${cur.id}" data-date="${d}">${cur.start} ${esc(cur.title)}<div class="row" style="margin-top:10px"><button class="btn gn" style="flex:1" data-act="done">完成打卡</button></div></div>`:'<p>今天都完成了！</p>'}<button class="btn bl" style="width:100%;margin-top:8px" data-act="drink" ${wn>=g?'disabled':''}>喝水 ${wn}/${g}${wn>=g?' 達標！':''}</button><button class="btn dash" style="margin-top:8px" data-act="exitMini">${pipWin&&el!==$('#mini')?'關閉小視窗':'回到完整版'}</button></div>`}
 
 /* ---------- render ---------- */
-const APPVER='1.8';
+const APPVER='2.1';
 const QS=new URLSearchParams(location.search);let pendingAct=QS.get('act');{const g=QS.get('go');if(['today','cal','room'].includes(g))view=g}
 if(location.search)history.replaceState(null,'',location.pathname+location.hash);
 /* ---------- Android 桌面小工具 ---------- */
@@ -803,16 +877,18 @@ function pushWidget(){if(!window.TamaAndroid)return;clearTimeout(wT);wT=setTimeo
  const o={date:d,label:`${now.getMonth()+1}/${now.getDate()} 星期${WD[now.getDay()]}`,hol:HOL[d]?HOL[d].name:'',stars:S.stars,water:{n:Math.min(S.water.log[d]||0,S.water.goal),g:S.water.goal},
   tasks:dayT(d).filter(t=>!t.skip&&(t.req||mode(d)!=='easy'||t.done)).map(t=>({id:t.id,start:t.start,title:t.title,done:!!t.done,req:!!t.req})),
   cls:classesOn(d).map(c=>({start:c.start,end:c.end,name:c.name,room:c.room||''})),
-  pet:{name:petName(),f:Math.round(S.pet.st.f),h:Math.round(S.pet.st.h),sick:!!S.pet.st.sick,t:Date.now()}};
+  pet:{name:petName(),f:Math.round(S.pet.st.f),h:Math.round(S.pet.st.h),sick:!!S.pet.st.sick,t:Date.now()},
+  alpha:S.widgetAlpha??100,subjects:S.subjects.map(x=>({id:x.id,name:x.name})),exams:exams().filter(e=>e.date>=d).slice(0,6).map(e=>({name:e.name,date:e.date,time:e.time})),
+  cal:(()=>{const t0=parse(d),f=new Date(t0.getFullYear(),t0.getMonth(),1),st=addD(ds(f),-((f.getDay()+6)%7));return {y:t0.getFullYear(),m:t0.getMonth()+1,days:Array.from({length:42},(_,i)=>{const x=addD(st,i),ts=(S.tasks[x]||[]).filter(t=>!t.skip);return {d:x,n:ts.length,dn:ts.filter(t=>t.done).length,c:classesOn(x).map(c=>c.name),ex:examOn(x).map(e=>e.name).join('、'),hol:HOL[x]?HOL[x].name:'',off:HOL[x]?(HOL[x].off?1:0):-1}})}})()};
  window.TamaAndroid.updateWidget(JSON.stringify(o));if(typeof window.TamaAndroid.scheduleNotifs==='function')window.TamaAndroid.scheduleNotifs(JSON.stringify(notifPlan()))}catch(e){}},300)}
 function notifPlan(){const out=[],now=Date.now(),N=S.notify;if(!N||!N.on)return out;
  for(let i=0;i<7;i++){const d=addD(today(),i),base=parse(d).getTime();
   if(N.cls>0)classesOn(d).forEach(c=>{const at=base+(mins(c.start)-N.cls)*6e4;if(at>now)out.push({at,kind:'cls',date:d,title:`${c.name} 快上課了`,text:`${c.start} 開始${c.room?'・'+c.room:''}`})});
   String(N.water||'').split(/[,，、\s]+/).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).forEach(tm=>{const at=base+mins(tm)*6e4;if(at>now)out.push({at,kind:'water',date:d,title:'喝水時間到了',text:`今天目標 ${S.water.goal} 杯，喝一杯吧！`})})}
- if(N.pet){petTick();const st=S.pet.st;if(!st.sick&&st.f>25)out.push({at:now+(st.f-25)/PST.f*36e5,kind:'pet',date:'',title:`${petName()} 肚子餓了`,text:'去背包餵點東西吧～'})}
+ if(N.pet){petTick();const hp=S.pets.filter(p=>!p.st.sick).sort((a,b)=>a.st.f-b.st.f)[0],st=hp&&hp.st;if(st&&st.f>25)out.push({at:now+(st.f-25)/PST.f*36e5,kind:'pet',date:'',title:`${petNameOf(hp)} 肚子餓了`,text:'去背包餵點東西吧～'})}
  return out.sort((a,b)=>a.at-b.at).slice(0,60)}
 function applyWidgetActions(){if(!window.TamaAndroid)return;let q=[];try{q=JSON.parse(window.TamaAndroid.takeActions()||'[]')}catch(e){}
- q.forEach(a=>{if(a.t==='drink'&&a.date===today())A.drink();else if(a.t==='toggle'&&a.date&&dayT(a.date).some(x=>x.id===a.id))A.done(a.id,a.date)})}
+ let ch=false;q.forEach(a=>{if(a.t==='addTask'&&a.date&&a.title){dayT(a.date).push({id:uid(),start:a.start||'09:00',end:a.end||'10:00',subj:subj(a.subj)?a.subj:'',type:S.types[0]||'學習',title:a.title,req:a.req!==false,done:false,skip:false,el:0,run:null});ch=true}else if(a.t==='addTodo'&&subj(a.subj)&&a.text){subj(a.subj).todos.push({id:uid(),text:a.text,done:false});ch=true}else if(a.t==='drink'&&a.date===today())A.drink();else if(a.t==='toggle'&&a.date&&dayT(a.date).some(x=>x.id===a.id))A.done(a.id,a.date)});if(ch){commit();toast('已加入小工具新增的項目')}}
 window.tamaOnResume=()=>{if(actionsReady)applyWidgetActions();pushWidget()};
 function runPending(){actionsReady=true;applyWidgetActions();pushWidget();if(pendingAct==='drink'){pendingAct=null;view='today';A.drink()}}
 let lastView=null;const SPAN={};
@@ -827,13 +903,39 @@ function _render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(view==='room'?'pet':view)));
  ({today:renderToday,cal:renderCal,study:renderStudy,pet:renderPet,log:renderLog,room:renderRoom})[view]();
 }
-const commit=()=>{save();render()};
+const doneCount=()=>Object.values(S.tasks).flat().filter(t=>t.done).length;
+const waterDays=()=>Object.keys(S.water.log).filter(d=>S.water.log[d]>=S.water.goal).length;
+const ACH=[
+ {id:'first',n:'第一步',d:'完成第一項任務',s:5,c:()=>doneCount(),g:1},
+ {id:'t10',n:'漸入佳境',d:'累計完成 10 項任務',s:10,c:()=>doneCount(),g:10},
+ {id:'t50',n:'讀書達人',d:'累計完成 50 項任務',s:20,c:()=>doneCount(),g:50},
+ {id:'t100',n:'百項斬',d:'累計完成 100 項任務',s:40,c:()=>doneCount(),g:100,pet:'snow'},
+ {id:'t300',n:'學霸',d:'累計完成 300 項任務',s:80,c:()=>doneCount(),g:300},
+ {id:'s3',n:'三天不斷',d:'連續完成必做 3 天',s:10,c:()=>S.bestStreak||0,g:3},
+ {id:'s7',n:'一週全勤',d:'連續完成必做 7 天',s:20,c:()=>S.bestStreak||0,g:7,pet:'star'},
+ {id:'s14',n:'兩週全勤',d:'連續完成必做 14 天',s:40,c:()=>S.bestStreak||0,g:14},
+ {id:'s30',n:'鋼鐵意志',d:'連續完成必做 30 天',s:80,c:()=>S.bestStreak||0,g:30},
+ {id:'w7',n:'水水的',d:'喝水達標 7 天',s:10,c:waterDays,g:7},
+ {id:'w30',n:'喝水冠軍',d:'喝水達標 30 天',s:30,c:waterDays,g:30},
+ {id:'furn1',n:'小窩成形',d:'在房間擺第一件家具',s:5,c:()=>Object.keys(S.room.items).length,g:1},
+ {id:'room10',n:'室內設計師',d:'房間擺 10 件東西',s:20,c:()=>Object.keys(S.room.items).length,g:10},
+ {id:'friend1',n:'有朋友真好',d:'加第一位好友',s:10,c:()=>typeof FR!=='undefined'?FR.length:0,g:1},
+ {id:'star500',n:'星星收藏家',d:'累計獲得 500 顆星星',s:30,c:()=>S.earned,g:500},
+ {id:'pets3',n:'熱鬧的家',d:'同時養 3 隻寵物',s:30,c:()=>S.pets.length,g:3},
+ {id:'box7',n:'開箱達人',d:'開 7 個驚喜禮物盒',s:20,c:()=>Object.keys(S.box).length,g:7}];
+function checkAch(quiet){S.bestStreak=Math.max(S.bestStreak||0,streak());const got=[];ACH.forEach(a=>{if(S.ach[a.id])return;if(a.c()>=a.g){S.ach[a.id]=today();give(a.s);if(a.pet&&!S.petOwn.includes(a.pet))S.petOwn.push(a.pet);got.push(a)}});
+ if(got.length&&!quiet)setTimeout(()=>toast(got.length===1?`解鎖成就「${got[0].n}」+${got[0].s} ★${got[0].pet?`，新夥伴「${PETS[got[0].pet].name}」可以領養了`:''}`:`解鎖 ${got.length} 個成就！`),1600);return got.length}
+const commit=()=>{checkAch();save();render()};
 
 /* ---------- modal ---------- */
 function modal(html,onOk){$('#mbox').innerHTML=html;$('#modal').classList.add('on');const f=$('#mbox form');f&&f.addEventListener('submit',e=>{e.preventDefault();if(onOk(new FormData(f))!==false)closeM()});setTimeout(()=>$('#mbox input,#mbox select')?.focus(),30)}
 const closeM=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)closeM()});
 const subOpts=v=>'<option value="">未分類</option>'+S.subjects.map(s=>`<option value="${s.id}" ${s.id===v?'selected':''}>${esc(s.group)}・${esc(s.name)}</option>`).join('');
+let ttRows=[],ttNotes='';
+async function toJpeg(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}finally{URL.revokeObjectURL(url)}}
+function ttRead(){document.querySelectorAll('#ttRows .ttr').forEach((el,i)=>{const r=ttRows[i];if(!r)return;r.wd=+el.querySelector('.tw').value;r.start=el.querySelector('.ts').value;r.end=el.querySelector('.te').value;r.name=el.querySelector('.tn').value;r.room=el.querySelector('.tr').value})}
+function ttReview(){modal(`<h2>確認辨識結果</h2><p class="muted" style="margin-top:0">共 ${ttRows.length} 堂。可以直接修改、刪掉認錯的，按「取代課表」才會存。</p>${ttNotes?`<div class="restnote">AI 備註：${esc(ttNotes)}</div>`:''}<div id="ttRows">${ttRows.map((r,i)=>`<div class="ttr"><select class="tw" aria-label="星期">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}" ${r.wd===w?'selected':''}>週${WDN[w]}</option>`).join('')}</select><input type="time" class="ts" value="${esc(r.start)}" aria-label="開始"><input type="time" class="te" value="${esc(r.end)}" aria-label="結束"><input type="text" class="tn" value="${esc(r.name)}" placeholder="課名" aria-label="課名"><input type="text" class="tr" value="${esc(r.room)}" placeholder="教室" aria-label="教室"><button type="button" class="x" data-act="ttDel" data-k="${i}" aria-label="刪除">×</button></div>`).join('')}</div><button type="button" class="btn dash" data-act="ttAdd" style="margin-top:8px">＋ 加一堂</button><div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="clsPhoto" style="flex:1">重新辨識</button><button type="button" class="btn pk" data-act="ttSave" style="flex:1">取代課表</button></div>`,()=>{})}
 function clsForm(c){c=c||{wd:1,start:'09:00',end:'10:50',name:'',room:'',color:'sky'};
  modal(`<h2>${c.id?'修改':'新增'}課程</h2><form class="f"><label>課程名稱<input type="text" name="n" value="${esc(c.name)}" required></label><div class="two"><label>星期<select name="w">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}" ${c.wd===w?'selected':''}>星期${WDN[w]}</option>`).join('')}</select></label><label>教室<input type="text" name="r" value="${esc(c.room)}" placeholder="例如 MB109"></label></div><div class="two"><label>開始<input type="time" name="s" value="${c.start}" required></label><label>結束<input type="time" name="e" value="${c.end}" required></label></div><label>顏色<select name="c">${Object.entries(CCOL).map(([k,v])=>`<option value="${k}" ${c.color===k?'selected':''}>${v[0]}</option>`).join('')}</select></label><div class="row"><button type="button" class="btn" data-act="clsSet" style="flex:1">返回</button><button class="btn pk" style="flex:1">儲存</button></div></form>`,fd=>{const o={wd:+fd.get('w'),name:fd.get('n').trim(),room:fd.get('r').trim(),start:fd.get('s'),end:fd.get('e'),color:fd.get('c')};if(c.id)Object.assign(S.classes.find(x=>x.id===c.id),o);else S.classes.push({id:uid(),...o});commit();A.clsSet();return false})}
 function taskForm(date,t){t=t||{start:'09:00',end:'10:00',title:'',subj:S.subjects[0]?.id,type:S.types[0],req:true};
@@ -847,11 +949,11 @@ function taskForm(date,t){t=t||{start:'09:00',end:'10:00',title:'',subj:S.subjec
 /* ---------- actions ---------- */
 const find=(d,id)=>dayT(d).find(t=>t.id===id);
 const A={
- drink(){const d=today(),g=S.water.goal,n=S.water.log[d]||0;if(n>=g)return;S.water.log[d]=n+1;care(0,4);if(n+1>=g&&!S.water.got[d]){const a=S.cfg.waterStar;S.water.got[d]=a;S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;toast(`喝水達標 ${g}/${g}，+${a} ★`)}else toast(`喝水 ${n+1}/${g}`);petSay=pick(['咕嚕咕嚕～補充水分！','喝水讓腦袋更清楚喔','好喝！再接再厲']);commit()},
+ drink(){const d=today(),g=S.water.goal,n=S.water.log[d]||0;if(n>=g)return;S.water.log[d]=n+1;careAll(0,4);if(n+1>=g&&!S.water.got[d]){const a=S.cfg.waterStar;S.water.got[d]=a;S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;toast(`喝水達標 ${g}/${g}，+${a} ★`)}else toast(`喝水 ${n+1}/${g}`);petSay=pick(['咕嚕咕嚕～補充水分！','喝水讓腦袋更清楚喔','好喝！再接再厲']);commit()},
  undrink(){const d=today(),n=S.water.log[d]||0;if(!n)return;S.water.log[d]=n-1;const a=S.water.got[d];if(a&&n-1<S.water.goal){S.stars=Math.max(0,S.stars-a);S.earned=Math.max(0,S.earned-a);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-a);delete S.water.got[d]}toast(`已改成 ${n-1}/${S.water.goal}`);commit()},
  done(id,d){const t=find(d,id);if(t.run){t.el+=Date.now()-t.run;t.run=null}
-  if(t.done){t.done=false;const a=t.got??5;S.stars=Math.max(0,S.stars-a);S.earned=Math.max(0,S.earned-a);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-a);toast('已取消打卡');const g=(S.streakGot||{})[d];if(g&&dayDone(d)!==true){S.stars=Math.max(0,S.stars-g);S.earned=Math.max(0,S.earned-g);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-g);delete S.streakGot[d]}}
-  else{const a=S.cfg.taskStar;t.done=true;t.skip=false;t.got=a;care(0,10);S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;petSay=pick(DONE);toast(`+${a} ★ 打卡成功`);if(d===today()&&dayDone(d)===true){const n=streak();S.streakGot=S.streakGot||{};if(n&&n%7===0&&!S.streakGot[d]){const b=S.cfg.streakStar;S.streakGot[d]=b;S.stars+=b;S.earned+=b;S.starLog[d]=(S.starLog[d]||0)+b;setTimeout(()=>toast(`連續完成 ${n} 天！加送 ${b} ★`),1400)}}}
+  if(t.done){t.done=false;const a=t.got??5;S.stars=Math.max(0,S.stars-a);S.earned=Math.max(0,S.earned-a);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-a);toast('已取消打卡');if(S.allGot[d]&&dayDone(d)!==true){take(S.allGot[d],d);delete S.allGot[d]}const g=(S.streakGot||{})[d];if(g&&dayDone(d)!==true){S.stars=Math.max(0,S.stars-g);S.earned=Math.max(0,S.earned-g);S.starLog[d]=Math.max(0,(S.starLog[d]||0)-g);delete S.streakGot[d]}}
+  else{const a=S.cfg.taskStar+(t.req?0:S.cfg.optStar);t.done=true;t.skip=false;t.got=a;careAll(0,10);S.stars+=a;S.earned+=a;S.starLog[d]=(S.starLog[d]||0)+a;petSay=pick(DONE);toast(`+${a} ★ 打卡成功`);if(dayDone(d)===true&&!S.allGot[d]&&S.cfg.allStar){const b=S.cfg.allStar;S.allGot[d]=b;give(b,d);setTimeout(()=>toast(`今天必做全部完成！+${b} ★，可以開驚喜禮物盒了`),1100)}if(d===today()&&dayDone(d)===true){const n=streak();S.streakGot=S.streakGot||{};if(n&&n%7===0&&!S.streakGot[d]){const b=S.cfg.streakStar;S.streakGot[d]=b;S.stars+=b;S.earned+=b;S.starLog[d]=(S.starLog[d]||0)+b;setTimeout(()=>toast(`連續完成 ${n} 天！加送 ${b} ★`),1400)}}}
   commit()},
  skip(id,d){const t=find(d,id);t.skip=!t.skip;if(t.run){t.el+=Date.now()-t.run;t.run=null}commit()},
  mode(_,__,b){S.modes[today()]=b.dataset.m;petSay=b.dataset.m==='rest'?pick(REST):b.dataset.m==='easy'?'今天放輕鬆，必做完成就很棒了':pick(CHEER);commit()},
@@ -871,6 +973,7 @@ const A={
  up(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];commit()}},
  down(id,d){const a=dayT(d),i=a.findIndex(t=>t.id===id);if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];commit()}},
  fTab(_,__,b){fTab=b.dataset.k;render()},
+ openBox(){openBox()},
  revW(_,__,b){revW=b.dataset.k;render()},
  toggleOff(){const t=S.term;t.on=t.on||[];const rm=(a,v)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1)};if(!classesOn(sel).length){rm(t.skip,sel);if(t.autoHol!==false&&holOff(sel)&&!t.on.includes(sel))t.on.push(sel)}else{rm(t.on,sel);if(!(t.autoHol!==false&&holOff(sel)))t.skip.push(sel)}commit()},
  clsSet(){const t=S.term;modal(`<h2>課表設定</h2><form class="f"><div class="two"><label>學期開始<input type="date" name="s" value="${t.start}" required></label><label>學期結束<input type="date" name="e" value="${t.end}" required></label></div><label class="ck"><input type="checkbox" name="ah" ${t.autoHol!==false?'checked':''}>國定假日自動停課</label><button class="btn pk">儲存學期設定</button></form>
@@ -878,6 +981,16 @@ const A={
   <h3 class="sec">停課日</h3><ul class="todo">${[...t.skip].sort().map(d=>`<li><span>${d}（${WDN[parse(d).getDay()]}）</span><button class="x" data-act="delSkip" data-k="${d}" aria-label="移除">×</button></li>`).join('')||'<li class="muted">沒有停課日</li>'}</ul><div class="row"><input type="date" id="skipIn" style="flex:1"><button class="btn" data-act="addSkip">新增停課日</button></div>
   <button class="btn dash" data-close style="margin-top:14px">關閉</button>`,fd=>{if(fd.get('s')>fd.get('e')){toast('結束日要在開始日之後');return false}t.start=fd.get('s');t.end=fd.get('e');t.autoHol=!!fd.get('ah');toast('學期日期已更新');commit()})},
  addCls(){clsForm()},
+ clsPhoto(){if(!sb){toast('還沒設定雲端同步，沒辦法用照片辨識');return}if(!user){authModal('要先登入才能用照片辨識課表');return}
+  modal(`<h2>用照片更新課表</h2><p class="muted" style="margin-top:0">上傳課表截圖或照片，辨識完會先給你確認，確認後才會<b>整個取代</b>目前的課表。</p><div class="f"><label>課表照片<input type="file" id="ttFile" accept="image/*"></label><label>補充說明（選填）<textarea id="ttHint" placeholder="例如：課程開始是整點十分、結束是整點；左到右是星期一到星期五">${esc(S.ttHint||'')}</textarea></label><div class="row"><button type="button" class="btn" data-act="clsSet" style="flex:1">返回</button><button type="button" class="btn pk" id="ttGo" data-act="ttRun" style="flex:1">開始辨識</button></div></div>`,()=>{})},
+ async ttRun(_,__,b){const f=$('#ttFile').files[0];if(!f){toast('先選一張課表照片');return}const hint=$('#ttHint').value.trim();S.ttHint=hint;b.disabled=true;b.textContent='辨識中，大約 10–30 秒…';
+  let data=null,err='';try{const im=await toJpeg(f);const r=await sb.functions.invoke('read-timetable',{body:{image:im,mediaType:'image/jpeg',hint}});data=r.data;if(r.error){let det='';try{det=(await r.error.context.json()).error}catch(e){}err=det==='NO_KEY'?'Supabase 還沒設定 ANTHROPIC_API_KEY':det==='AI_ERROR'?'AI 辨識失敗，請確認 Anthropic 帳號有儲值':/404|not found/i.test(String(r.error.message)+det)?'Supabase 還沒部署 read-timetable 函式':'辨識失敗：'+(det||r.error.message)}}catch(e){err='辨識失敗，請確認網路'}
+  if(err||!data||!Array.isArray(data.classes)){b.disabled=false;b.textContent='開始辨識';toast(err||'沒有辨識出課程');return}
+  ttRows=data.classes.map(c=>({wd:+c.wd===7?0:(+c.wd||1),start:String(c.start||'09:10').slice(0,5),end:String(c.end||'10:00').slice(0,5),name:String(c.name||''),room:String(c.room||'')}));ttNotes=data.notes||'';ttReview()},
+ ttAdd(){ttRead();ttRows.push({wd:1,start:'09:10',end:'10:00',name:'',room:''});ttReview()},
+ ttDel(_,__,b){ttRead();ttRows.splice(+b.dataset.k,1);ttReview()},
+ ttSave(){ttRead();const ok=ttRows.filter(r=>r.name.trim()&&/^\d\d:\d\d$/.test(r.start)&&/^\d\d:\d\d$/.test(r.end));if(!ok.length){toast('至少要有一堂課');return}const cols=Object.keys(CCOL),cm={};
+  S.classes=ok.map(r=>{const n=r.name.trim();if(!(n in cm))cm[n]=cols[Object.keys(cm).length%cols.length];return {id:uid(),wd:r.wd,start:r.start,end:r.end,name:n,room:r.room.trim(),color:cm[n]}});closeM();toast(`課表已更新，共 ${S.classes.length} 堂`);commit()},
  editCls(_,__,b){clsForm(S.classes.find(c=>c.id===b.dataset.k))},
  delCls(_,__,b){S.classes=S.classes.filter(c=>c.id!==b.dataset.k);save();render();A.clsSet()},
  addSkip(){const v=$('#skipIn').value;if(!v)return;if(!S.term.skip.includes(v))S.term.skip.push(v);save();render();A.clsSet()},
@@ -890,12 +1003,14 @@ const A={
  sub(_,__,b){curSub=b.dataset.id;render()},
  addSub(){const gs=[...new Set(S.subjects.map(s=>s.group))];modal(`<h2>新增科目</h2><form class="f"><label>科目名稱<input type="text" name="n" required></label><label>分類<input type="text" name="g" list="grps" value="${esc(gs[0]||'')}" required></label><datalist id="grps">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn gn" style="flex:1">新增</button></div></form>`,fd=>{const s={id:uid(),name:fd.get('n'),group:fd.get('g'),note:'',todos:[],hist:[]};S.subjects.push(s);curSub=s.id;commit()})},
  delSub(){const s=subj(curSub);modal(`<h2>刪除科目「${esc(s.name)}」？</h2><p>筆記、待辦和學習紀錄會一起刪除；行事曆上的任務會保留，改成「未分類」。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">刪除</button></form>`,()=>{S.subjects=S.subjects.filter(x=>x.id!==s.id);curSub=S.subjects[0]?.id;commit()})},
- todo(_,__,b){const x=subj(curSub).todos.find(t=>t.id===b.closest('li').dataset.tid);x.done=!x.done;commit()},
+ todo(_,__,b){const x=subj(curSub).todos.find(t=>t.id===b.closest('li').dataset.tid);x.done=!x.done;if(x.done){x.got=S.cfg.todoStar;if(x.got){give(x.got);toast(`待辦完成 +${x.got} ★`)}}else if(x.got){take(x.got);x.got=0}commit()},
  delTodo(_,__,b){const s=subj(curSub);s.todos=s.todos.filter(t=>t.id!==b.closest('li').dataset.tid);commit()},
  petTab(_,__,b){petTab=b.dataset.t;render()},
  shopCat(_,__,b){shopCat=b.dataset.k;render()},
  buy(_,__,b){const i=item(b.dataset.k);if(S.stars<i.price){toast(`還差 ${i.price-S.stars} 顆星星`);return}S.stars-=i.price;if(PERM.includes(i.cat))S.owned.push(i.id);else S.inv[i.id]=(S.inv[i.id]||0)+1;toast(`買了${i.name}！已放進背包`);commit()},
- feed(_,__,b){const i=item(b.dataset.k);if(!(S.inv[i.id]>0))return;if(i.cat==='med'){petTick();const st=S.pet.st;if(!st.sick){toast('現在很健康，不用吃藥');return}S.inv[i.id]--;st.sick=false;st.z=null;st.f=Math.max(st.f,40);st.h=Math.max(st.h,40);petSay='吃了藥，好多了！謝謝你～';commit();react();return}care(i.fill||20,5);S.inv[i.id]--;visiting=null;petSay=pick(i.msg);commit();scrollTo({top:0,behavior:'smooth'});react()},
+ feed(_,__,b){const i=item(b.dataset.k);if(!(S.inv[i.id]>0))return;petTick();const list=S.pets.map((p,k)=>({p,k})).filter(x=>i.cat!=='med'||x.p.st.sick);if(i.cat==='med'&&!list.length){toast('大家都很健康，不用吃藥');return}
+  if(list.length===1){feedTo(i,list[0].k);return}modal(`<h2>${i.cat==='med'?'要給誰吃藥？':`把${esc(i.name)}給誰吃？`}</h2>${i.fill?`<p class="muted" style="margin-top:0">+${i.fill} 飽足</p>`:''}<div class="pets">${list.map(x=>`<button class="petc" data-act="feedTo" data-k="${x.k}" data-i="${i.id}">${petArtOf(x.p)}${esc(petNameOf(x.p))}<small>飽足 ${Math.round(x.p.st.f)}${x.p.st.sick?'・生病':''}</small></button>`).join('')}</div><button class="btn dash" data-close style="margin-top:12px">取消</button>`,()=>{})},
+ feedTo(_,__,b){closeM();feedTo(item(b.dataset.i),+b.dataset.k)},
  use(_,__,b){const i=item(b.dataset.k);if(i.cat==='acc')S.pet.acc=S.pet.acc===i.id?null:i.id;else S.room[i.cat]=i.id;commit()},
  deco(){deco=!deco;decoPick=null;decoCat='furn';render()},
  decoPick(_,__,b){decoPick=decoPick===b.dataset.k?null:b.dataset.k;render()},
@@ -906,7 +1021,7 @@ const A={
  goBag(){view='pet';petTab='bag';deco=false;render()},
  pat(){petTick();const st=S.pet.st;if(!st.patT||Date.now()-st.patT>3e5){care(0,8);st.patT=Date.now();save()}petSay=st.sick?'謝謝你摸摸…但還是好難受':pick(PAT);render();react()},
  async visit(_,__,b){visiting=b.dataset.k;const f=curF();if(f&&sb){const {data}=await sb.from('profiles').select('user_id,code,nick,pet,room,prog').eq('user_id',f.uid).maybeSingle();if(data)Object.assign(f,toF(data))}view='room';playing=false;deco=false;petSay='';render();scrollTo(0,0)},
- fPlay(){care(0,15);save();playing=true;petSay=pick(PLAY);render();react()},
+ fPlay(){careAll(0,15);save();playing=true;petSay=pick(PLAY);render();react()},
  fGift(){const f=curF(),foods=ITEMS.filter(i=>i.cat==='food'&&S.inv[i.id]>0);modal(`<h2>送禮物給 ${esc(f.name)}</h2><p class="muted">從背包選食物，或直接送星星。</p><div class="items">${foods.map(i=>`<button class="itm2" data-act="giveItem" data-k="${i.id}">${px(SP[i.id])}<b>${i.name}</b><small>背包 ×${S.inv[i.id]}</small></button>`).join('')||'<p class="muted">背包沒有食物</p>'}</div><div class="row" style="margin-top:12px">${[5,10,20].map(n=>`<button class="btn yl" data-act="giveStar" data-k="${n}" ${S.stars<n?'disabled':''}>送 ${n} ★</button>`).join('')}</div><button class="btn dash" data-close style="margin-top:12px">關閉</button>`,()=>{})},
  async giveItem(_,__,b){const f=curF(),i=item(b.dataset.k);if(!f||!(S.inv[i.id]>0))return;const {error}=await sb.from('gifts').insert({to_id:f.uid,kind:'item',item:i.id,amount:1});if(error){toast('送禮失敗，請確認網路');return}S.inv[i.id]--;S.giftSent=S.giftSent||{};S.giftSent[f.uid]=(S.giftSent[f.uid]||0)+1;f.got++;closeM();petSay=`哇，${i.name}！謝謝你～`;commit();react()},
  async giveStar(_,__,b){const f=curF(),n=+b.dataset.k;if(!f||S.stars<n)return;const {error}=await sb.from('gifts').insert({to_id:f.uid,kind:'star',amount:n});if(error){toast('送禮失敗，請確認網路');return}S.stars-=n;S.giftSent=S.giftSent||{};S.giftSent[f.uid]=(S.giftSent[f.uid]||0)+1;f.got++;closeM();petSay=`收到 ${n} 顆星星，好開心！`;commit();react()},
@@ -924,15 +1039,22 @@ const A={
  syncNow(){pushNow().then(pull);toast('同步中…')},
  copyCode(){navigator.clipboard?.writeText(S.me.code).then(()=>toast('好友代碼已複製'),()=>toast('無法複製，請手動抄下代碼'))},
  copyLink(){navigator.clipboard?.writeText(location.href.split('#')[0]+'#add-'+S.me.code).then(()=>toast('邀請連結已複製，傳給朋友吧'),()=>toast('無法複製'))},
- petSel(_,__,b){S.pet.id=b.dataset.p;S.pet.img=null;S.pet.name='';petSay='請多指教！';commit()},
+ buyPet(_,__,b){const k=b.dataset.k,x=PETX[k];if(!x||!x.p||S.petOwn.includes(k))return;if(S.stars<x.p){toast(`還差 ${x.p-S.stars} 顆星星`);return}S.stars-=x.p;S.petOwn.push(k);toast(`解鎖「${PETS[k].name}」！`);adopt(k)},
+ adopt(_,__,b){adopt(b.dataset.k)},
+ petPick(_,__,b){setActive(+b.dataset.k);petSay=pick(['叫我嗎？','嗨嗨～','今天也一起加油！']);render();react()},
+ petMain(_,__,b){setActive(+b.dataset.k);petSay='我來當主夥伴！';commit()},
+ petRename(_,__,b){const k=+b.dataset.k,p=S.pets[k];modal(`<h2>幫${esc(petNameOf(p))}改名字</h2><form class="f"><input type="text" name="n" value="${esc(p.name||'')}" placeholder="${esc(PETS[p.id].name)}" maxlength="12"><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">儲存</button></div></form>`,fd=>{p.name=String(fd.get('n')||'').trim();commit()})},
+ petBye(_,__,b){const k=+b.dataset.k,p=S.pets[k];if(S.pets.length<=1){toast('至少要留一隻陪你');return}modal(`<h2>讓${esc(petNameOf(p))}回寵物村？</h2><p>牠會回寵物村過好日子，之後可以再領養同種類的新夥伴，但名字和狀態不會保留。</p><form class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">確定</button></form>`,()=>{S.pets.splice(k,1);setActive(Math.min(S.petAct>=k?S.petAct-(S.petAct>k?1:0):S.petAct,S.pets.length-1));commit()})},
+ petSel(_,__,b){adopt(b.dataset.p)},
+ shopPet(){petTab='shop';shopCat='pet';render()},
  petReset(){S.pet.img=null;commit()},
  exitMini(){location.hash='';},
- settings(){modal(`<h2>設定</h2><form class="f"><label>暱稱<input type="text" name="nick" value="${esc(S.nick)}"></label><label>每完成一項任務給幾顆星星<input type="number" name="ts" min="0" max="100" value="${S.cfg.taskStar}"></label><div class="two"><label>每天喝水杯數<input type="number" name="wg" min="1" max="20" value="${S.water.goal}"></label><label>喝滿給幾顆星星<input type="number" name="ws" min="0" max="100" value="${S.cfg.waterStar}"></label></div>${window.TamaAndroid?`<fieldset class="nf"><legend>手機通知</legend><label class="ck"><input type="checkbox" name="non" ${S.notify.on?'checked':''}>開啟通知</label><div class="two"><label>上課前幾分鐘提醒（0 = 不提醒）<input type="number" name="ncls" min="0" max="120" value="${S.notify.cls}"></label><label>喝水提醒時間<input type="text" name="nwat" value="${esc(S.notify.water)}" placeholder="10:00,14:00,18:00"></label></div><label class="ck"><input type="checkbox" name="npet" ${S.notify.pet?'checked':''}>寵物肚子餓時提醒</label></fieldset>`:''}<label class="ck"><input type="checkbox" name="sh" ${S.share?'checked':''}>讓好友看到我的任務、課表、待辦和考試</label><label>連續完成 7 天加送幾顆星星<input type="number" name="ss" min="0" max="200" value="${S.cfg.streakStar}"></label><button class="btn pk">儲存</button></form>
+ settings(){modal(`<h2>設定</h2><form class="f"><label>暱稱<input type="text" name="nick" value="${esc(S.nick)}"></label><label>每完成一項任務給幾顆星星<input type="number" name="ts" min="0" max="100" value="${S.cfg.taskStar}"></label><div class="two"><label>每天喝水杯數<input type="number" name="wg" min="1" max="20" value="${S.water.goal}"></label><label>喝滿給幾顆星星<input type="number" name="ws" min="0" max="100" value="${S.cfg.waterStar}"></label></div>${window.TamaAndroid?`<fieldset class="nf"><legend>手機通知</legend><label class="ck"><input type="checkbox" name="non" ${S.notify.on?'checked':''}>開啟通知</label><div class="two"><label>上課前幾分鐘提醒（0 = 不提醒）<input type="number" name="ncls" min="0" max="120" value="${S.notify.cls}"></label><label>喝水提醒時間<input type="text" name="nwat" value="${esc(S.notify.water)}" placeholder="10:00,14:00,18:00"></label></div><label>桌面小工具不透明度 <span id="waV">${S.widgetAlpha??100}%</span><input type="range" name="wa" min="20" max="100" step="5" value="${S.widgetAlpha??100}" oninput="document.getElementById('waV').textContent=this.value+'%'"></label><label class="ck"><input type="checkbox" name="npet" ${S.notify.pet?'checked':''}>寵物肚子餓時提醒</label></fieldset>`:''}<label class="ck"><input type="checkbox" name="sh" ${S.share?'checked':''}>讓好友看到我的任務、課表、待辦和考試</label><label>連續完成 7 天加送幾顆星星<input type="number" name="ss" min="0" max="200" value="${S.cfg.streakStar}"></label><div class="two"><label>必做全完成加送<input type="number" name="as" min="0" max="100" value="${S.cfg.allStar}"></label><label>選做任務再加<input type="number" name="os" min="0" max="100" value="${S.cfg.optStar}"></label></div><div class="two"><label>科目待辦打勾<input type="number" name="tds" min="0" max="100" value="${S.cfg.todoStar}"></label><label>每日登入<input type="number" name="ls" min="0" max="100" value="${S.cfg.loginStar}"></label></div><button class="btn pk">儲存</button></form>
   <h2 style="margin-top:18px">考試日期</h2><ul class="todo">${exams().map(e=>`<li><span>${esc(e.name)}・${e.date} ${e.time}</span><button class="x" data-act="delExam" data-id="${e.id}" aria-label="刪除">×</button></li>`).join('')}</ul><button class="btn" data-act="addExam" style="width:100%">＋ 新增考試</button>
   <h2 style="margin-top:18px">帳號與同步</h2>${!sb?'<p class="muted" style="margin-top:0">還沒設定雲端同步（config.js）。</p>':user?`<p class="muted" style="margin-top:0">已登入：${esc(user.email)}</p><div class="row"><button class="btn" data-act="syncNow" style="flex:1">立即同步</button><button class="btn" data-act="logout" style="flex:1">登出</button></div>`:'<p class="muted" style="margin-top:0">目前只存在這台裝置。</p><button class="btn pk" data-act="login" style="width:100%">登入或註冊</button>'}
   <h2 style="margin-top:18px">迷你視窗</h2><p class="muted" style="margin-top:0">只顯示目前任務、喝水和進度的小視窗。電腦上用 Chrome 或 Edge 會浮在其他視窗上面。</p><button class="btn bl" data-act="mini" style="width:100%">開啟迷你視窗</button>
   <h2 style="margin-top:18px">資料</h2><div class="row"><button class="btn" data-act="exportD" style="flex:1">複製備份資料</button><button class="btn" data-act="importD" style="flex:1">貼上還原</button></div><button class="btn" data-act="clearD" style="width:100%;margin-top:10px">清除所有資料、從空白開始</button>
-  <button class="btn dash" data-close style="margin-top:14px">關閉</button><div class="row" style="justify-content:center;margin-top:10px"><span class="muted" style="font-size:13px">目前版本 ${APPVER}</span><button class="btn" data-act="checkUpd">檢查更新</button></div>`,fd=>{S.nick=fd.get('nick')||S.nick;const n=(k,a,b,dv)=>{const v=parseInt(fd.get(k),10);return isNaN(v)?dv:Math.max(a,Math.min(b,v))};S.cfg.taskStar=n('ts',0,100,5);S.cfg.waterStar=n('ws',0,100,5);S.cfg.streakStar=n('ss',0,200,20);S.share=!!fd.get('sh');if(window.TamaAndroid){S.notify={on:!!fd.get('non'),cls:n('ncls',0,120,10),water:String(fd.get('nwat')||''),pet:!!fd.get('npet')}}S.water.goal=n('wg',1,20,3);toast('設定已儲存');commit()})},
+  <button class="btn dash" data-close style="margin-top:14px">關閉</button><div class="row" style="justify-content:center;margin-top:10px"><span class="muted" style="font-size:13px">目前版本 ${APPVER}</span><button class="btn" data-act="checkUpd">檢查更新</button></div>`,fd=>{S.nick=fd.get('nick')||S.nick;const n=(k,a,b,dv)=>{const v=parseInt(fd.get(k),10);return isNaN(v)?dv:Math.max(a,Math.min(b,v))};S.cfg.taskStar=n('ts',0,100,5);S.cfg.waterStar=n('ws',0,100,5);S.cfg.streakStar=n('ss',0,200,20);S.cfg.allStar=n('as',0,100,10);S.cfg.optStar=n('os',0,100,2);S.cfg.todoStar=n('tds',0,100,2);S.cfg.loginStar=n('ls',0,100,1);S.share=!!fd.get('sh');if(window.TamaAndroid){S.widgetAlpha=n('wa',20,100,100);S.notify={on:!!fd.get('non'),cls:n('ncls',0,120,10),water:String(fd.get('nwat')||''),pet:!!fd.get('npet')}}S.water.goal=n('wg',1,20,3);toast('設定已儲存');commit()})},
  async mini(){closeM();if('documentPictureInPicture' in window){try{const w=await documentPictureInPicture.requestWindow({width:340,height:330});document.querySelectorAll('style,link[rel=stylesheet]').forEach(n=>w.document.head.appendChild(n.cloneNode(true)));w.document.body.className='mini';w.document.body.style.padding='0';const m=w.document.createElement('div');m.id='mini';m.style.display='block';w.document.body.appendChild(m);pipWin=w;w.document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='exitMini'){w.close();return}const li=b.closest('[data-id]');A[b.dataset.act]?.(li?.dataset.id,li?.dataset.date||today(),b,e)});w.addEventListener('pagehide',()=>{pipWin=null});renderMini(m);return}catch(e){}}location.hash='mini'},
  exportD(_,__,b){navigator.clipboard?.writeText(JSON.stringify(S)).then(()=>toast('備份資料已複製'),()=>toast('無法複製，請改用電腦瀏覽器'))},
  importD(){modal(`<h2>貼上備份資料</h2><form class="f"><textarea name="j" required placeholder="把複製的備份資料貼在這裡"></textarea><div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button class="btn pk" style="flex:1">還原</button></div></form>`,fd=>{try{const o=JSON.parse(fd.get('j'));if(!o.v)throw 0;S=o;toast('已還原');commit()}catch(e){toast('資料格式不對');return false}})},
@@ -979,6 +1101,7 @@ function checkAdd(){const m=location.hash.match(/^#add-([A-Z0-9]{6})$/);if(!m)re
 }
 addEventListener('hashchange',()=>{if(!checkAdd())render()});
 checkAdd();
+if(checkAch())save();
 if(!sb)runPending();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){toast('有新版本，重新打開 App 就會更新')}})})}).catch(()=>{})}
 render();
