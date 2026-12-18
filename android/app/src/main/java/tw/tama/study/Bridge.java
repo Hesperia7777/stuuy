@@ -18,6 +18,12 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void scheduleNotifs(String json) {
+        Store.setNotifs(ctx, json);
+        Notifier.schedule(ctx);
+    }
+
+    @JavascriptInterface
     public String takeActions() {
         return Store.takeActions(ctx);
     }

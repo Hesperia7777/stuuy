@@ -12,7 +12,7 @@ final class Store {
     private Store() {
     }
 
-    private static SharedPreferences p(Context c) {
+    static SharedPreferences p(Context c) {
         return c.getSharedPreferences("tama", Context.MODE_PRIVATE);
     }
 
@@ -22,6 +22,14 @@ final class Store {
 
     static void setData(Context c, String json) {
         p(c).edit().putString("data", json).commit();
+    }
+
+    static String getNotifs(Context c) {
+        return p(c).getString("notifs", "[]");
+    }
+
+    static void setNotifs(Context c, String json) {
+        p(c).edit().putString("notifs", json).commit();
     }
 
     static synchronized void addAction(Context c, JSONObject a) {
